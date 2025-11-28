@@ -34,13 +34,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useUser } from '@/firebase';
-import { categories } from '@/lib/data';
+import { useUser, useCollection } from '@/firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useMemo, useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { Badge } from '../ui/badge';
 import { useRouter } from 'next/navigation';
+import type { Category } from '@/lib/types';
 
 type UserProfile = {
   id: string;
@@ -54,6 +54,7 @@ export default function Header() {
   const { cart } = useCart();
   const [isClient, setIsClient] = useState(false);
   const router = useRouter();
+  const { data: categories } = useCollection<Category>('categories');
 
   useEffect(() => {
     setIsClient(true);
@@ -336,5 +337,3 @@ export default function Header() {
     </header>
   );
 }
-
-    

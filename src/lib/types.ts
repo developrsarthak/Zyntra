@@ -38,7 +38,7 @@ export type UserProfile = {
 export type Category = {
   id: string;
   name: string;
-  icon: LucideIcon;
+  icon: string;
 };
 
 export type Banner = {

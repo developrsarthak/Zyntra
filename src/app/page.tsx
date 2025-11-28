@@ -4,10 +4,9 @@ import Header from '@/components/layout/Header';
 import HeroBanners from '@/components/home/HeroBanners';
 import CategoryGrid from '@/components/home/CategoryGrid';
 import ProductCarousel from '@/components/home/ProductCarousel';
-import { categories, banners } from '@/lib/data';
+import { banners } from '@/lib/data';
 import { useCollection } from '@/firebase';
 import type { Product } from '@/lib/types';
-import { Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
@@ -23,11 +22,13 @@ export default function Home() {
         <main className="flex-1">
           <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
             <Skeleton className="aspect-[3/1] w-full rounded-xl mb-8" />
-            <Skeleton className="h-8 w-48 mb-4" />
-            <div className="grid grid-cols-4 md:grid-cols-8 gap-3 md:gap-4 mb-8">
-              {[...Array(8)].map((_, i) => (
-                <Skeleton key={i} className="aspect-square rounded-xl" />
-              ))}
+             <div className="mb-8 md:mb-12">
+                <Skeleton className="h-8 w-48 mb-4" />
+                <div className="grid grid-cols-4 md:grid-cols-8 gap-3 md:gap-4">
+                  {[...Array(8)].map((_, i) => (
+                    <Skeleton key={i} className="aspect-square rounded-xl" />
+                  ))}
+                </div>
             </div>
             <div className="mb-8">
               <Skeleton className="h-8 w-48 mb-4" />
@@ -50,7 +51,7 @@ export default function Home() {
       <main className="flex-1">
         <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
           <HeroBanners banners={banners} />
-          <CategoryGrid categories={categories} />
+          <CategoryGrid />
           <ProductCarousel title="Trending Now" products={trendingProducts} />
           <ProductCarousel title="For You" products={recommendedProducts} />
         </div>

@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, ArrowLeft, Upload, Sparkles } from 'lucide-react';
 import { ChangeEvent, useRef, useState, useTransition } from 'react';
-import { useFirestore } from '@/firebase';
+import { useCollection, useFirestore } from '@/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -32,6 +32,14 @@ import {
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { generateProductDescription } from '@/ai/flows/ai-generated-product-descriptions';
+import type { Category } from '@/lib/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
@@ -53,6 +61,7 @@ export default function ProductForm() {
   const { toast } = useToast();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { data: categories, loading: categoriesLoading } = useCollection<Category>('categories');
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -60,7 +69,7 @@ export default function ProductForm() {
       name: '',
       description: '',
       price: 0,
-      category: 'Fashion',
+      category: '',
       seller: 'Zyntraa',
       stock: 100,
       imageUrl: '',
@@ -311,9 +320,18 @@ export default function ProductForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Fashion" {...field} />
-                      </FormControl>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger disabled={categoriesLoading}>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map(category => (
+                            <SelectItem key={category.id} value={category.name}>{category.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
