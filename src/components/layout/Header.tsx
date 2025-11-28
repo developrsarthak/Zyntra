@@ -8,6 +8,7 @@ import {
   Menu,
   Sparkles,
   Shield,
+  LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,11 +17,31 @@ import {
   SheetContent,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useUser } from '@/firebase';
 import { categories } from '@/lib/data';
 
 export default function Header() {
   const isMobile = useIsMobile();
+  const { user, loading } = useUser();
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('');
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center justify-between">
@@ -86,34 +107,74 @@ export default function Header() {
                             ))}
                         </nav>
                          <div className="mt-4 flex flex-col gap-2">
-                            <Link href="/signin">
-                                <Button variant="outline" className="w-full">Sign In</Button>
-                            </Link>
-                             <Link href="/signup">
-                                <Button className="w-full">Sign Up</Button>
-                            </Link>
+                            {user ? (
+                              <Link href="/signout">
+                                <Button variant="outline" className="w-full">Sign Out</Button>
+                              </Link>
+                            ) : (
+                              <>
+                                <Link href="/signin">
+                                    <Button variant="outline" className="w-full">Sign In</Button>
+                                </Link>
+                                 <Link href="/signup">
+                                    <Button className="w-full">Sign Up</Button>
+                                </Link>
+                              </>
+                            )}
                         </div>
                       </div>
                     </SheetContent>
                   </Sheet>
              ): (
                 <>
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link href="/admin">
-                        <Shield className="h-5 w-5" />
-                        <span className="sr-only">Admin</span>
-                      </Link>
-                    </Button>
                     <Button variant="ghost" size="icon">
                         <ShoppingCart className="h-5 w-5" />
                         <span className="sr-only">Cart</span>
                     </Button>
-                    <Button variant="ghost" size="icon" asChild>
-                       <Link href="/signin">
-                        <User className="h-5 w-5" />
-                        <span className="sr-only">Profile</span>
-                      </Link>
-                    </Button>
+                    {user && (
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href="/admin">
+                          <Shield className="h-5 w-5" />
+                          <span className="sr-only">Admin</span>
+                        </Link>
+                      </Button>
+                    )}
+                    {loading ? null : user ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                              <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                            </Avatar>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-56" align="end" forceMount>
+                          <DropdownMenuLabel className="font-normal">
+                            <div className="flex flex-col space-y-1">
+                              <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                              <p className="text-xs leading-none text-muted-foreground">
+                                {user.email}
+                              </p>
+                            </div>
+                          </DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem asChild>
+                             <Link href="/signout">
+                              <LogOut className="mr-2 h-4 w-4" />
+                              <span>Sign out</span>
+                            </Link>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : (
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href="/signin">
+                          <User className="h-5 w-5" />
+                          <span className="sr-only">Profile</span>
+                        </Link>
+                      </Button>
+                    )}
                 </>
              )}
           </div>
