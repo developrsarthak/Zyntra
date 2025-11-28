@@ -87,6 +87,7 @@
       "properties": {
         "userId": { "type": "string" },
         "items": { "type": "array", "items": { "$ref": "#/entities/cartItem" } },
+        "subtotal": { "type": "number" },
         "total": { "type": "number" },
         "shippingAddress": {
           "type": "object",
@@ -103,9 +104,16 @@
         "paymentMethod": { "type": "string", "enum": ["Cash on Delivery"] },
         "status": { "type": "string", "enum": ["Pending", "Shipped", "Dispatched", "Delivered", "Cancelled"], "default": "Pending" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "trackingLink": { "type": "string", "format": "uri", "description": "A link to track the order shipment." }
+        "trackingLink": { "type": "string", "format": "uri", "description": "A link to track the order shipment." },
+        "coupon": {
+          "type": "object",
+          "properties": {
+            "code": { "type": "string" },
+            "discount": { "type": "number" }
+          }
+        }
       },
-      "required": ["userId", "items", "total", "shippingAddress", "paymentMethod", "status", "createdAt"]
+      "required": ["userId", "items", "subtotal", "total", "shippingAddress", "paymentMethod", "status", "createdAt"]
     },
     "category": {
       "title": "Category",
@@ -122,6 +130,19 @@
         }
       },
       "required": ["name", "icon"]
+    },
+    "coupon": {
+      "title": "Coupon",
+      "description": "A discount coupon.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "discountPercentage": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercentage", "expiresAt", "isActive", "createdAt"]
     }
   },
   "auth": {
@@ -157,6 +178,12 @@
         "$ref": "#/entities/category"
       },
       "description": "Stores all product categories."
+    },
+    "/coupons/{couponId}": {
+      "schema": {
+        "$ref": "#/entities/coupon"
+      },
+      "description": "Stores discount coupons."
     }
   }
 }

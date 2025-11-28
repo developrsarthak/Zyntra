@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCart } from '@/context/CartContext';
 import { useUser, useFirestore } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, doc, getDoc, Timestamp } from 'firebase/firestore';
 import Header from '@/components/layout/Header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,11 +27,12 @@ import {
 } from '@/components/ui/form';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Ticket } from 'lucide-react';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useEffect, useState } from 'react';
+import type { Coupon, Order } from '@/lib/types';
 
 const addressSchema = z.object({
   name: z.string().min(1, 'Full name is required'),
@@ -50,13 +51,18 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const total = subtotal; // Assuming free shipping
+  const discount = appliedCoupon ? (subtotal * appliedCoupon.discountPercentage) / 100 : 0;
+  const total = subtotal - discount;
 
   const form = useForm<z.infer<typeof addressSchema>>({
     resolver: zodResolver(addressSchema),
@@ -70,6 +76,48 @@ export default function CheckoutPage() {
     },
   });
 
+   const handleApplyCoupon = async () => {
+    if (!couponCode) return;
+    setIsApplyingCoupon(true);
+    setCouponError(null);
+    setAppliedCoupon(null);
+
+    try {
+      const couponRef = doc(firestore, 'coupons', couponCode.toUpperCase());
+      const couponSnap = await getDoc(couponRef);
+
+      if (!couponSnap.exists()) {
+        setCouponError('Invalid coupon code.');
+        return;
+      }
+
+      const couponData = couponSnap.data() as Coupon;
+
+      if (!couponData.isActive) {
+        setCouponError('This coupon is no longer active.');
+        return;
+      }
+
+      const expiresAt = (couponData.expiresAt as Timestamp).toDate();
+      if (expiresAt < new Date()) {
+        setCouponError('This coupon has expired.');
+        return;
+      }
+
+      setAppliedCoupon({ ...couponData, id: couponSnap.id });
+      toast({
+        title: 'Coupon Applied!',
+        description: `You saved ${couponData.discountPercentage}%!`,
+      });
+    } catch (error) {
+      console.error("Error applying coupon:", error);
+      setCouponError('Could not apply coupon. Please try again.');
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+
   const onSubmit = async (data: z.infer<typeof addressSchema>) => {
     if (!user || cart.length === 0) {
         toast({
@@ -81,9 +129,10 @@ export default function CheckoutPage() {
     }
     setIsSubmitting(true);
 
-    const orderData = {
+    const orderData: Omit<Order, 'id'> = {
       userId: user.uid,
       items: cart,
+      subtotal: subtotal,
       total: total,
       shippingAddress: data,
       paymentMethod: 'Cash on Delivery',
@@ -91,6 +140,13 @@ export default function CheckoutPage() {
       createdAt: serverTimestamp(),
       orderNumber: `ZYNTRAA-${Date.now()}`
     };
+
+    if (appliedCoupon) {
+      orderData.coupon = {
+        code: appliedCoupon.code,
+        discount: discount,
+      };
+    }
 
     try {
       const ordersRef = collection(firestore, 'orders');
@@ -245,19 +301,50 @@ export default function CheckoutPage() {
                         ))}
                     </div>
                     <Separator />
-                    <div className="flex justify-between">
-                      <span>Subtotal</span>
-                      <span>₹{subtotal.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Shipping</span>
-                      <span>Free</span>
+                     <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>₹{subtotal.toFixed(2)}</span>
+                      </div>
+                       {appliedCoupon && (
+                        <div className="flex justify-between text-green-600">
+                          <span>Discount ({appliedCoupon.code})</span>
+                          <span>-₹{discount.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                      </div>
                     </div>
                     <Separator />
                     <div className="flex justify-between font-bold text-lg">
                       <span>Total</span>
                       <span>₹{total.toFixed(2)}</span>
                     </div>
+                     <Separator />
+                      <div className="space-y-2">
+                        <Label htmlFor="coupon-code">Have a coupon?</Label>
+                        <div className="flex space-x-2">
+                          <Input
+                            id="coupon-code"
+                            placeholder="Enter coupon code"
+                            value={couponCode}
+                            onChange={(e) => setCouponCode(e.target.value)}
+                            disabled={isApplyingCoupon || !!appliedCoupon}
+                            className="uppercase"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleApplyCoupon}
+                            disabled={isApplyingCoupon || !couponCode || !!appliedCoupon}
+                          >
+                            {isApplyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Apply'}
+                          </Button>
+                        </div>
+                        {couponError && <p className="text-sm text-destructive">{couponError}</p>}
+                      </div>
                     <Separator />
                     <div>
                         <h4 className="font-medium mb-2">Payment Method</h4>

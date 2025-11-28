@@ -70,10 +70,25 @@ function OrderConfirmationContent() {
                 </div>
                  <div>
                     <h3 className="font-semibold mb-2">Payment Information</h3>
-                    <p className="text-muted-foreground">
-                        Payment Method: {order.paymentMethod}<br/>
-                        Total: <span className="font-bold">₹{order.total.toFixed(2)}</span>
-                    </p>
+                    <div className="text-muted-foreground space-y-1">
+                      <p>Payment Method: {order.paymentMethod}</p>
+                      {order.coupon && (
+                        <>
+                           <p className="flex justify-between">
+                              <span>Subtotal:</span>
+                              <span>₹{order.subtotal.toFixed(2)}</span>
+                           </p>
+                            <p className="flex justify-between text-green-600">
+                                <span>Discount ({order.coupon.code}):</span>
+                                <span>-₹{order.coupon.discount.toFixed(2)}</span>
+                            </p>
+                        </>
+                      )}
+                      <p className="flex justify-between font-bold text-foreground">
+                        <span>Total:</span>
+                        <span>₹{order.total.toFixed(2)}</span>
+                      </p>
+                    </div>
                 </div>
             </div>
           </CardContent>

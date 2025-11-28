@@ -1,3 +1,5 @@
+'use client';
+
 import type { LucideIcon } from 'lucide-react';
 import type { FieldValue } from 'firebase/firestore';
 
@@ -33,7 +35,6 @@ export type UserProfile = {
   role: 'admin' | 'user';
   createdAt: FieldValue;
 };
-
 
 export type Category = {
   id: string;
@@ -74,6 +75,7 @@ export type Order = {
   id?: string;
   userId: string;
   items: CartItem[];
+  subtotal: number;
   total: number;
   shippingAddress: ShippingAddress;
   paymentMethod: 'Cash on Delivery';
@@ -81,4 +83,17 @@ export type Order = {
   createdAt: FieldValue;
   orderNumber: string;
   trackingLink?: string;
+  coupon?: {
+    code: string;
+    discount: number;
+  };
+};
+
+export type Coupon = {
+  id: string;
+  code: string;
+  discountPercentage: number;
+  expiresAt: FieldValue;
+  isActive: boolean;
+  createdAt: FieldValue;
 };

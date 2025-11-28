@@ -12,6 +12,7 @@ import OrdersPage from './orders/page';
 import DashboardPage from './dashboard/page';
 import UsersPage from './users/page';
 import CategoriesPage from './categories/page';
+import CouponsPage from './coupons/page';
 
 type UserProfile = {
   id: string;
@@ -64,11 +65,12 @@ export default function AdminPage() {
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
             <Tabs defaultValue="dashboard" value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-5">
+                <TabsList className="grid w-full grid-cols-6">
                     <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
                     <TabsTrigger value="products">Products</TabsTrigger>
                     <TabsTrigger value="orders">Orders</TabsTrigger>
                     <TabsTrigger value="categories">Categories</TabsTrigger>
+                    <TabsTrigger value="coupons">Coupons</TabsTrigger>
                     <TabsTrigger value="users">Users</TabsTrigger>
                 </TabsList>
                 <TabsContent value="dashboard">
@@ -82,6 +84,9 @@ export default function AdminPage() {
                 </TabsContent>
                  <TabsContent value="categories">
                     <CategoriesPage />
+                </TabsContent>
+                 <TabsContent value="coupons">
+                    <CouponsPage />
                 </TabsContent>
                 <TabsContent value="users">
                     <UsersPage />
