@@ -71,7 +71,14 @@ export default function CheckoutPage() {
   });
 
   const onSubmit = async (data: z.infer<typeof addressSchema>) => {
-    if (!user || cart.length === 0) return;
+    if (!user || cart.length === 0) {
+        toast({
+            variant: "destructive",
+            title: "Cannot place order",
+            description: "You must be logged in and have items in your cart.",
+        });
+        return;
+    }
     setIsSubmitting(true);
 
     const orderData = {
@@ -86,20 +93,10 @@ export default function CheckoutPage() {
     };
 
     try {
-      if (orderData.items.length === 0) {
-        toast({
-          variant: 'destructive',
-          title: 'Cart is empty',
-          description: 'Please add items to your cart before placing an order.',
-        });
-        setIsSubmitting(false);
-        return;
-      }
-      
       const ordersRef = collection(firestore, 'orders');
       const docRef = await addDoc(ordersRef, orderData);
 
-      // Clear the cart AFTER successful order placement
+      // IMPORTANT: Only clear cart after successful order placement
       await clearCart();
       
       toast({
@@ -112,7 +109,6 @@ export default function CheckoutPage() {
     } catch (error) {
       console.error('Error placing order: ', error);
       
-      // The error might not be a permission error, but we emit it for debugging.
       const permissionError = new FirestorePermissionError({
         path: collection(firestore, 'orders').path,
         operation: 'create',
@@ -125,9 +121,8 @@ export default function CheckoutPage() {
         title: 'Order Failed',
         description: 'There was a problem placing your order. Please try again.',
       });
-    } finally {
-        setIsSubmitting(false);
-    }
+       setIsSubmitting(false);
+    } 
   };
 
   return (
@@ -270,7 +265,7 @@ export default function CheckoutPage() {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button type="submit" size="lg" className="w-full" disabled={isSubmitting || cart.length === 0}>
+                    <Button type="submit" size="lg" className="w-full" disabled={isSubmitting || !isClient || cart.length === 0}>
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
                         Place Order
                     </Button>

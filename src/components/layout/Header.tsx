@@ -88,7 +88,7 @@ export default function Header() {
           </Link>
           <Link
             href="/admin"
-            className="text-foreground transition-colors hover:text-foreground"
+            className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Dashboard
           </Link>

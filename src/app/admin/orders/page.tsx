@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection } from '@/firebase';
+import { useCollection, useFirestore } from '@/firebase';
 import type { Order } from '@/lib/types';
 import {
   Table,
@@ -29,10 +29,50 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { doc, updateDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function OrdersPage() {
   const { data: orders, loading } = useCollection<Order>('orders');
-  const sortedOrders = orders.sort((a, b) => (b.createdAt as any) - (a.createdAt as any));
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const sortedOrders = orders.sort((a, b) => {
+    const dateA = (a.createdAt as any)?.toDate ? (a.createdAt as any).toDate() : new Date(0);
+    const dateB = (b.createdAt as any)?.toDate ? (b.createdAt as any).toDate() : new Date(0);
+    return dateB.getTime() - dateA.getTime();
+  });
+  
+  const handleStatusUpdate = async (orderId: string, status: Order['status']) => {
+    if (!firestore || !orderId) return;
+
+    const orderRef = doc(firestore, 'orders', orderId);
+    const updateData = { status };
+
+    try {
+      await updateDoc(orderRef, updateData);
+      toast({
+        title: 'Order Updated',
+        description: `Order status changed to ${status}.`,
+      });
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      const permissionError = new FirestorePermissionError({
+        path: orderRef.path,
+        operation: 'update',
+        requestResourceData: updateData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'Could not update order status.',
+      });
+    }
+  };
+
 
   if (loading) {
     return (
@@ -70,7 +110,7 @@ export default function OrdersPage() {
                 <TableCell className="font-medium">#{order.orderNumber}</TableCell>
                 <TableCell>{order.shippingAddress.name}</TableCell>
                 <TableCell>
-                  {format(new Date((order.createdAt as any)?.toDate()), 'PPP')}
+                  {order.createdAt ? format(new Date((order.createdAt as any)?.toDate()), 'PPP') : 'N/A'}
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   ₹{order.total.toFixed(2)}
@@ -90,9 +130,15 @@ export default function OrdersPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>View Details</DropdownMenuItem>
-                      <DropdownMenuItem>Mark as Shipped</DropdownMenuItem>
-                      <DropdownMenuItem>Mark as Delivered</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => handleStatusUpdate(order.id!, 'Shipped')}>
+                        Mark as Shipped
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => handleStatusUpdate(order.id!, 'Delivered')}>
+                        Mark as Delivered
+                      </DropdownMenuItem>
+                       <DropdownMenuItem onSelect={() => handleStatusUpdate(order.id!, 'Cancelled')}>
+                        Mark as Cancelled
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
