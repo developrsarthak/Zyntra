@@ -35,11 +35,10 @@ export function useCollection<T extends DocumentData>(
     if (options?.where) {
       const [field, op, value] = options.where;
       // When `value` is explicitly `undefined`, it means a dependency is not ready.
-      // We return 'waiting' to signify that the query should not run yet.
       if (value === undefined) {
         return 'waiting';
       }
-      // If value is falsy (null, empty string etc.), we also don't run the query.
+      // If value is falsy (but not undefined), we should not run the query.
       if (value) {
         q = query(q, where(field, op, value));
       } else {
@@ -50,19 +49,22 @@ export function useCollection<T extends DocumentData>(
   }, [db, collectionPath, options?.where]);
 
   useEffect(() => {
+    // If we are waiting for a dependency (like user.uid), set loading and do nothing.
     if (memoizedQuery === 'waiting') {
       setLoading(true);
-      setData([]); // Clear data while waiting for dependencies
+      setData([]);
       return;
     }
     
+    // If the query is null (e.g., user is logged out), stop loading and clear data.
     if (!memoizedQuery) {
       setLoading(false);
       setData([]);
       return;
     }
-
+    
     setLoading(true);
+
     const unsubscribe = onSnapshot(
       memoizedQuery,
       (snapshot) => {
