@@ -86,10 +86,20 @@ export default function CheckoutPage() {
     };
 
     try {
+      if (orderData.items.length === 0) {
+        toast({
+          variant: 'destructive',
+          title: 'Cart is empty',
+          description: 'Please add items to your cart before placing an order.',
+        });
+        setIsSubmitting(false);
+        return;
+      }
+      
       const ordersRef = collection(firestore, 'orders');
       const docRef = await addDoc(ordersRef, orderData);
 
-      // Clear the cart after successful order placement
+      // Clear the cart AFTER successful order placement
       await clearCart();
       
       toast({
@@ -102,6 +112,7 @@ export default function CheckoutPage() {
     } catch (error) {
       console.error('Error placing order: ', error);
       
+      // The error might not be a permission error, but we emit it for debugging.
       const permissionError = new FirestorePermissionError({
         path: collection(firestore, 'orders').path,
         operation: 'create',
