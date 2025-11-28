@@ -31,12 +31,21 @@ export default function SignInPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
       toast({
         title: 'Signed In',
         description: "You've successfully signed in.",
       });
-      router.push('/');
+
+      if (userCredential.user.email === 'sarthakprashantvaidya@gmail.com') {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
     } catch (error: any) {
       console.error('Sign in error:', error);
       toast({
