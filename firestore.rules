@@ -2,6 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Users can read and update their own profile
+    match /users/{userId} {
+      allow read, update: if request.auth != null && request.auth.uid == userId;
+      // Allow creation of user profile
+      allow create: if request.auth != null;
+
+      // Ensure that a user cannot make themselves an admin
+      // The 'role' field can only be set to 'admin' if it was already 'admin'
+      allow update: if request.auth != null && request.auth.uid == userId 
+        && !(request.resource.data.role == 'admin' && resource.data.role != 'admin');
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

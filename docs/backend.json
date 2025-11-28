@@ -22,9 +22,14 @@
           "type": "string",
           "format": "uri",
           "description": "The URL of the user's profile picture."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role.",
+          "enum": ["admin", "user"]
         }
       },
-      "required": ["uid", "email"]
+      "required": ["uid", "email", "role"]
     }
   },
   "auth": {
