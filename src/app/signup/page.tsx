@@ -47,10 +47,11 @@ export default function SignUpPage() {
         return;
     }
 
+    const usersRef = collection(firestore, 'users');
+    const q = query(usersRef, where('displayName', '==', displayName));
+
     try {
       // Check for duplicate username
-      const usersRef = collection(firestore, 'users');
-      const q = query(usersRef, where('displayName', '==', displayName));
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
@@ -102,12 +103,20 @@ export default function SignUpPage() {
 
       router.push('/');
     } catch (error: any) {
-      console.error('Sign up error:', error);
-       toast({
-        variant: 'destructive',
-        title: 'Sign Up Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
+      if (error.code === 'permission-denied') {
+         const permissionError = new FirestorePermissionError({
+            path: usersRef.path,
+            operation: 'list',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+      } else {
+        console.error('Sign up error:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Sign Up Failed',
+          description: error.message || 'An unexpected error occurred.',
+        });
+      }
     } finally {
         setLoading(false);
     }
