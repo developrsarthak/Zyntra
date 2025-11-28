@@ -15,9 +15,9 @@ type ProductPageProps = {
   };
 };
 
-export default function ProductPage({ params }: ProductPageProps) {
+export default function ProductPage({ params: { id } }: ProductPageProps) {
   const { data: product, loading: productLoading } = useDoc<Product>(
-    `products/${params.id}`
+    `products/${id}`
   );
   const { data: allProducts, loading: allProductsLoading } =
     useCollection<Product>('products');
@@ -36,7 +36,7 @@ export default function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const productWithId = { ...product, id: params.id };
+  const productWithId = { ...product, id: id };
 
   const relatedProducts = allProducts
     .filter(
