@@ -39,7 +39,7 @@ export function useCollection<T extends DocumentData>(
       if (value === undefined) {
         return 'waiting';
       }
-      // If value is null or empty, we also don't run the query.
+      // If value is falsy (null, empty string etc.), we also don't run the query.
       if (value) {
         q = query(q, where(field, op, value));
       } else {
@@ -52,7 +52,7 @@ export function useCollection<T extends DocumentData>(
   useEffect(() => {
     if (memoizedQuery === 'waiting') {
       setLoading(true);
-      setData([]);
+      setData([]); // Clear data while waiting for dependencies
       return;
     }
     
