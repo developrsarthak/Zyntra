@@ -40,6 +40,7 @@ export type Banner = {
 };
 
 export type CartItem = {
+  id?: string; // Document id
   productId: string;
   name: string;
   price: number;

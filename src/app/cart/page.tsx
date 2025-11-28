@@ -19,6 +19,10 @@ import {
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, loading } = useCart();
 
+  const getCartItemId = (item: { productId: string; size: string; color: string }) => {
+    return `${item.productId}_${item.size}_${item.color}`;
+  };
+
   const subtotal = cart.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0
@@ -58,8 +62,10 @@ export default function CartPage() {
             <div className="grid lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2">
                 <div className="space-y-4">
-                  {cart.map((item) => (
-                    <Card key={item.productId} className="flex items-start gap-4 p-4">
+                  {cart.map((item) => {
+                    const cartItemId = getCartItemId(item);
+                    return (
+                    <Card key={cartItemId} className="flex items-start gap-4 p-4">
                       <Image
                         src={item.imageUrl}
                         alt={item.name}
@@ -79,13 +85,13 @@ export default function CartPage() {
                                     type="number"
                                     min="1"
                                     value={item.quantity}
-                                    onChange={(e) => updateQuantity(item.productId, parseInt(e.target.value))}
+                                    onChange={(e) => updateQuantity(cartItemId, parseInt(e.target.value))}
                                     className="w-16 h-8 text-center"
                                 />
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() => removeFromCart(item.productId)}
+                                    onClick={() => removeFromCart(cartItemId)}
                                 >
                                     <Trash2 className="h-4 w-4 text-muted-foreground" />
                                 </Button>
@@ -93,7 +99,8 @@ export default function CartPage() {
                         </div>
                       </div>
                     </Card>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
               <div className="lg:col-span-1">

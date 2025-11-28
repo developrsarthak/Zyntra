@@ -3,13 +3,13 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { CartItem } from '@/lib/types';
 import { useUser, useFirestore } from '@/firebase';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDoc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc, writeBatch, setDoc, getDoc, getDocs } from 'firebase/firestore';
 
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
   loading: boolean;
 }
@@ -22,12 +22,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Function to create a composite ID for a cart item
+  const getCartItemId = (item: { productId: string; size: string; color: string }) => {
+    return `${item.productId}_${item.size}_${item.color}`;
+  };
+
   useEffect(() => {
     if (user) {
       setLoading(true);
       const cartRef = collection(firestore, `users/${user.uid}/cart`);
       const unsubscribe = onSnapshot(cartRef, (snapshot) => {
-        const cartData = snapshot.docs.map(doc => ({ ...doc.data(), productId: doc.id } as CartItem));
+        const cartData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as CartItem & { id: string }));
         setCart(cartData);
         setLoading(false);
       }, (error) => {
@@ -36,39 +41,37 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       });
       return () => unsubscribe();
     } else {
+      // For logged-out users, clear the cart and stop loading
       setCart([]);
       setLoading(false);
     }
   }, [user, firestore]);
 
   const addToCart = async (itemToAdd: CartItem) => {
-    if (!user) return; // Or handle guest cart
+    if (!user) return; 
 
-    // Use a unique ID that combines product ID, size, and color
-    const cartItemId = `${itemToAdd.productId}_${itemToAdd.size}_${itemToAdd.color}`;
+    const cartItemId = getCartItemId(itemToAdd);
     const itemDocRef = doc(firestore, `users/${user.uid}/cart`, cartItemId);
 
     const docSnap = await getDoc(itemDocRef);
 
     if (docSnap.exists()) {
-      // If item exists, update its quantity
       const existingItem = docSnap.data() as CartItem;
       await updateDoc(itemDocRef, { quantity: existingItem.quantity + 1 });
     } else {
-      // If item doesn't exist, create it
       await setDoc(itemDocRef, itemToAdd);
     }
   };
 
-  const removeFromCart = async (productId: string) => {
+  const removeFromCart = async (cartItemId: string) => {
     if (!user) return;
-    const itemDocRef = doc(firestore, `users/${user.uid}/cart`, productId);
+    const itemDocRef = doc(firestore, `users/${user.uid}/cart`, cartItemId);
     await deleteDoc(itemDocRef);
   };
 
-  const updateQuantity = async (productId: string, quantity: number) => {
+  const updateQuantity = async (cartItemId: string, quantity: number) => {
     if (!user) return;
-    const itemDocRef = doc(firestore, `users/${user.uid}/cart`, productId);
+    const itemDocRef = doc(firestore, `users/${user.uid}/cart`, cartItemId);
     if (quantity <= 0) {
       await deleteDoc(itemDocRef);
     } else {
@@ -79,12 +82,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const clearCart = async () => {
     if (!user || cart.length === 0) return;
     const cartRef = collection(firestore, `users/${user.uid}/cart`);
+    const querySnapshot = await getDocs(cartRef);
     const batch = writeBatch(firestore);
-    cart.forEach(item => {
-      // Use the composite ID to delete the correct item
-      const cartItemId = `${item.productId}_${item.size}_${item.color}`;
-      const docRef = doc(cartRef, cartItemId);
-      batch.delete(docRef);
+    querySnapshot.forEach(doc => {
+      batch.delete(doc.ref);
     });
     await batch.commit();
   };
