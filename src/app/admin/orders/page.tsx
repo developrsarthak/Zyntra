@@ -56,8 +56,9 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 import Link from 'next/link';
+import Header from '@/components/layout/Header';
 
-export default function OrdersPage() {
+function OrdersView() {
   const { data: orders, loading } = useCollection<Order>('orders');
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -299,3 +300,16 @@ export default function OrdersPage() {
     </>
   );
 }
+
+export default function OrdersPage() {
+    return (
+        <div className="flex min-h-screen w-full flex-col">
+            <Header />
+            <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+                <OrdersView />
+            </main>
+        </div>
+    );
+}
+
+    
