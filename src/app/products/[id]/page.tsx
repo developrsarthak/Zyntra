@@ -36,6 +36,8 @@ export default function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const productWithId = { ...product, id: params.id };
+
   const relatedProducts = allProducts
     .filter(
       (p) => p.category === product.category && p.id !== product.id
@@ -52,7 +54,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               images={product.images}
               productName={product.name}
             />
-            <ProductInfo product={product} />
+            <ProductInfo product={productWithId} />
           </div>
           <div className="mt-16">
             <ProductCarousel
