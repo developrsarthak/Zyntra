@@ -9,7 +9,7 @@ service cloud.firestore {
 
       // Allow anyone to query for users by displayName, but not to list all users.
       // This is necessary for the sign-up username check.
-      allow list: if request.query.get('where')[0][0] == 'displayName';
+      allow list: if request.query.where[0][0] == 'displayName';
         
       // Users can update their own profile, but cannot change their role from 'user' to 'admin'.
       allow update: if request.auth != null && request.auth.uid == userId 
@@ -36,7 +36,7 @@ service cloud.firestore {
     match /orders/{orderId} {
        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
        // Users can only read their own orders. Admins can read any order.
-       allow read: if request.auth != null && (request.resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+       allow read: if request.auth != null && (resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
        // Admins can update order status
        allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
