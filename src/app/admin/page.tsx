@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useDoc } from '@/firebase';
 import Header from '@/components/layout/Header';
 import { Loader2 } from 'lucide-react';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 type UserProfile = {
   id: string;
@@ -15,26 +17,26 @@ type UserProfile = {
 export default function AdminPage() {
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
 
-  // Fetch user profile from Firestore, but only if we have a user ID
+  const userDocRef = useMemo(() => {
+    if (!user?.uid) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user?.uid, firestore]);
+
   const { data: userProfile, loading: profileLoading } = useDoc<UserProfile>(
-    'users',
-    user?.uid || '' // Pass an empty string if user is not available to prevent hook from running
+    userDocRef?.path || ''
   );
 
-  const loading = userLoading || (user && profileLoading);
+  const loading = userLoading || profileLoading;
+  const isAuthorized = user && userProfile && userProfile.role === 'admin';
 
   useEffect(() => {
-    // If user and profile are done loading
-    if (!loading) {
-      // And if there's no user, or the user is not an admin, redirect
-      if (!user || userProfile?.role !== 'admin') {
-        router.push('/');
-      }
+    if (!loading && !isAuthorized) {
+      router.push('/admin/login');
     }
-  }, [user, userProfile, loading, router]);
+  }, [loading, isAuthorized, router]);
 
-  // Show a loading screen while we verify the user's role
   if (loading) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center">
@@ -44,8 +46,7 @@ export default function AdminPage() {
     );
   }
 
-  // If user is an admin, render the admin panel
-  if (user && userProfile?.role === 'admin') {
+  if (isAuthorized) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <Header />
@@ -63,6 +64,5 @@ export default function AdminPage() {
     );
   }
 
-  // Fallback for any other state, though it should be covered by useEffect redirect
   return null;
 }
