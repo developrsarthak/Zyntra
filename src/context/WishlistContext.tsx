@@ -58,14 +58,31 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     const wishlistItemRef = doc(firestore, `users/${user.uid}/wishlist`, productId);
-    setDoc(wishlistItemRef, { productId, addedAt: serverTimestamp() })
-      .catch(err => console.error("Error adding to wishlist", err));
+    const wishlistItemData = { productId, addedAt: serverTimestamp() };
+
+    setDoc(wishlistItemRef, wishlistItemData)
+      .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+              path: wishlistItemRef.path,
+              operation: 'create',
+              requestResourceData: wishlistItemData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+      });
   }, [user, firestore]);
 
   const removeFromWishlist = useCallback(async (productId: string) => {
     if (!user || !firestore) return;
     const wishlistItemRef = doc(firestore, `users/${user.uid}/wishlist`, productId);
-    deleteDoc(wishlistItemRef).catch(err => console.error("Error removing from wishlist", err));
+    
+    deleteDoc(wishlistItemRef)
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: wishlistItemRef.path,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
   }, [user, firestore]);
 
   const isInWishlist = useCallback((productId: string) => {
