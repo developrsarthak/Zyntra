@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -7,11 +9,13 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { File, ListFilter } from 'lucide-react';
+import { File, ListFilter, PlusCircle } from 'lucide-react';
 import ProductsTable from './ProductsTable';
-import ProductForm from './ProductForm';
+import { useRouter } from 'next/navigation';
 
 export default function ProductsPage() {
+  const router = useRouter();
+
   return (
     <Tabs defaultValue="all">
       <div className="flex items-center">
@@ -36,7 +40,16 @@ export default function ProductsPage() {
               Export
             </span>
           </Button>
-          <ProductForm />
+          <Button
+            size="sm"
+            className="h-8 gap-1"
+            onClick={() => router.push('/admin/products/new')}
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              Add Product
+            </span>
+          </Button>
         </div>
       </div>
       <TabsContent value="all">

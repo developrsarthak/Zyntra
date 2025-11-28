@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser, useDoc, useFirestore } from '@/firebase';
+import { useUser, useDoc } from '@/firebase';
 import Header from '@/components/layout/Header';
 import { Loader2 } from 'lucide-react';
-import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import ProductsPage from './products/page';
 
@@ -28,7 +27,6 @@ export default function AdminPage() {
   const { data: userProfile, loading: profileLoading } = useDoc<UserProfile>(userDocRefPath);
   
   const loading = userLoading || profileLoading;
-  const isAuthorized = !loading && user && userProfile && userProfile.role === 'admin';
 
   useEffect(() => {
     if (!loading) {
@@ -54,14 +52,12 @@ export default function AdminPage() {
     );
   }
 
-  if (isAuthorized) {
+  if (userProfile?.role === 'admin') {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <Header />
-        <main className="flex-1">
-          <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
             <ProductsPage />
-          </div>
         </main>
       </div>
     );
