@@ -32,7 +32,7 @@ import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const addressSchema = z.object({
   name: z.string().min(1, 'Full name is required'),
@@ -50,6 +50,11 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = subtotal; // Assuming free shipping
@@ -222,8 +227,8 @@ export default function CheckoutPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
-                        {cart.map(item => (
-                            <div key={item.productId} className="flex justify-between items-center text-sm">
+                        {isClient && cart.map(item => (
+                            <div key={item.id} className="flex justify-between items-center text-sm">
                                 <div className="flex items-center gap-2">
                                   <Image src={item.imageUrl} alt={item.name} width={40} height={40} className="rounded-md"/>
                                   <div>
