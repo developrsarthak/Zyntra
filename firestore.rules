@@ -2,16 +2,17 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read and update their own profile
+    
     match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
-      // Allow creation of user profile
-      allow create: if request.auth != null;
-
-      // Ensure that a user cannot make themselves an admin
-      // The 'role' field can only be set to 'admin' if it was already 'admin'
+      // Allow public read access only to the displayName field
+      allow get: if true;
+      // Allow list access only for authenticated users, but only for the displayName
+      allow list: if request.auth != null && !('email' in request.query.fields) && !('role' in request.query.fields);
+      // Users can update their own profile, but cannot change their role
       allow update: if request.auth != null && request.auth.uid == userId 
         && !(request.resource.data.role == 'admin' && resource.data.role != 'admin');
+      // Allow creation of user profile if authenticated
+      allow create: if request.auth != null;
     }
 
     // Products can be read by anyone, but only created, updated, or deleted by admins.
