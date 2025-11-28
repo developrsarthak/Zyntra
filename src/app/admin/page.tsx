@@ -9,6 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProductsPage from './products/page';
 import OrdersPage from './orders/page';
+import DashboardPage from './dashboard/page';
+import UsersPage from './users/page';
 
 type UserProfile = {
   id: string;
@@ -20,7 +22,7 @@ export default function AdminPage() {
   const { user, loading: userLoading } = useUser();
   const { toast } = useToast();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('products');
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   const userDocRefPath = useMemo(() => {
     if (!user?.uid) return '';
@@ -60,16 +62,24 @@ export default function AdminPage() {
       <div className="flex min-h-screen w-full flex-col">
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-            <Tabs defaultValue="products" value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2">
+            <Tabs defaultValue="dashboard" value={activeTab} onValueChange={setActiveTab}>
+                <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
                     <TabsTrigger value="products">Products</TabsTrigger>
                     <TabsTrigger value="orders">Orders</TabsTrigger>
+                    <TabsTrigger value="users">Users</TabsTrigger>
                 </TabsList>
+                <TabsContent value="dashboard">
+                    <DashboardPage />
+                </TabsContent>
                 <TabsContent value="products">
                     <ProductsPage />
                 </TabsContent>
                 <TabsContent value="orders">
                     <OrdersPage />
+                </TabsContent>
+                <TabsContent value="users">
+                    <UsersPage />
                 </TabsContent>
             </Tabs>
         </main>

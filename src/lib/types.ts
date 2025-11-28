@@ -22,7 +22,18 @@ export type Product = {
   sizes: string[];
   colors: string[];
   images: ProductImage[];
+  createdAt: FieldValue;
 };
+
+export type UserProfile = {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  role: 'admin' | 'user';
+  createdAt: FieldValue;
+};
+
 
 export type Category = {
   id: string;

@@ -15,8 +15,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, ArrowLeft, Upload } from 'lucide-react';
-import { ChangeEvent, useRef, useState } from 'react';
+import { Loader2, ArrowLeft, Upload, Sparkles } from 'lucide-react';
+import { ChangeEvent, useRef, useState, useTransition } from 'react';
 import { useFirestore } from '@/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { generateProductDescription } from '@/ai/flows/ai-generated-product-descriptions';
 
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
@@ -47,6 +48,7 @@ type ProductFormValues = z.infer<typeof productSchema>;
 
 export default function ProductForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAiPending, startAiTransition] = useTransition();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
@@ -78,6 +80,43 @@ export default function ProductForm() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleGenerateDescription = () => {
+    const productName = form.getValues('name');
+    const productCategory = form.getValues('category');
+
+    if (!productName || !productCategory) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Information',
+        description: 'Please provide a product name and category first.',
+      });
+      return;
+    }
+
+    startAiTransition(async () => {
+      try {
+        const result = await generateProductDescription({
+          productName,
+          productCategory,
+        });
+        form.setValue('description', result.description, {
+          shouldValidate: true,
+        });
+        toast({
+          title: 'Description Generated',
+          description: 'AI-powered description has been added.',
+        });
+      } catch (error) {
+        console.error('Error generating description:', error);
+        toast({
+          variant: 'destructive',
+          title: 'AI Failed',
+          description: 'Could not generate a description. Please try again.',
+        });
+      }
+    });
   };
 
   const onSubmit = async (values: ProductFormValues) => {
@@ -192,7 +231,23 @@ export default function ProductForm() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <div className="flex justify-between items-center">
+                        <FormLabel>Description</FormLabel>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleGenerateDescription}
+                          disabled={isAiPending}
+                        >
+                          {isAiPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Sparkles className="mr-2 h-4 w-4" />
+                          )}
+                          Generate with AI
+                        </Button>
+                      </div>
                       <FormControl>
                         <Textarea
                           placeholder="Describe the product in detail..."
