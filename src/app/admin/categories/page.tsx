@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import { useState } from 'react';
 import { useCollection, useFirestore } from '@/firebase';
 import type { Category } from '@/lib/types';
