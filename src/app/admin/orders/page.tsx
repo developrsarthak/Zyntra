@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useCollection, useFirestore } from '@/firebase';
 import type { Order } from '@/lib/types';
 import {
@@ -11,17 +12,34 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MoreHorizontal } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -29,27 +47,39 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import Image from 'next/image';
+import { Separator } from '@/components/ui/separator';
+import Link from 'next/link';
 
 export default function OrdersPage() {
   const { data: orders, loading } = useCollection<Order>('orders');
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isDispatchAlertOpen, setIsDispatchAlertOpen] = useState(false);
+  const [trackingLink, setTrackingLink] = useState('');
 
   const sortedOrders = orders.sort((a, b) => {
     const dateA = (a.createdAt as any)?.toDate ? (a.createdAt as any).toDate() : new Date(0);
     const dateB = (b.createdAt as any)?.toDate ? (b.createdAt as any).toDate() : new Date(0);
     return dateB.getTime() - dateA.getTime();
   });
-  
-  const handleStatusUpdate = async (orderId: string, status: Order['status']) => {
+
+  const handleStatusUpdate = async (orderId: string, status: Order['status'], trackingLink?: string) => {
     if (!firestore || !orderId) return;
 
     const orderRef = doc(firestore, 'orders', orderId);
-    const updateData = { status };
+    const updateData: { status: Order['status']; trackingLink?: string } = { status };
+    if (trackingLink) {
+      updateData.trackingLink = trackingLink;
+    }
 
     try {
       await updateDoc(orderRef, updateData);
@@ -72,6 +102,26 @@ export default function OrdersPage() {
       });
     }
   };
+  
+  const openDispatchDialog = (order: Order) => {
+    setSelectedOrder(order);
+    setTrackingLink(order.trackingLink || '');
+    setIsDispatchAlertOpen(true);
+  };
+  
+  const handleDispatchConfirm = () => {
+    if (selectedOrder) {
+      handleStatusUpdate(selectedOrder.id!, 'Dispatched', trackingLink);
+    }
+    setIsDispatchAlertOpen(false);
+    setSelectedOrder(null);
+    setTrackingLink('');
+  };
+
+  const openOrderDetails = (order: Order) => {
+    setSelectedOrder(order);
+    setIsDetailsOpen(true);
+  };
 
 
   if (loading) {
@@ -83,6 +133,7 @@ export default function OrdersPage() {
   }
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>Orders</CardTitle>
@@ -130,8 +181,13 @@ export default function OrdersPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem onSelect={() => openOrderDetails(order)}>View Details</DropdownMenuItem>
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem onSelect={() => handleStatusUpdate(order.id!, 'Shipped')}>
                         Mark as Shipped
+                      </DropdownMenuItem>
+                       <DropdownMenuItem onSelect={() => openDispatchDialog(order)}>
+                        Mark as Dispatched
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => handleStatusUpdate(order.id!, 'Delivered')}>
                         Mark as Delivered
@@ -148,5 +204,96 @@ export default function OrdersPage() {
         </Table>
       </CardContent>
     </Card>
+
+    {/* Order Details Dialog */}
+    <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
+        <DialogContent className="sm:max-w-[625px]">
+            <DialogHeader>
+            <DialogTitle>Order #{selectedOrder?.orderNumber}</DialogTitle>
+            <DialogDescription>
+                Placed on {selectedOrder?.createdAt ? format(new Date((selectedOrder.createdAt as any)?.toDate()), 'PPP p') : 'N/A'}
+            </DialogDescription>
+            </DialogHeader>
+            {selectedOrder && (
+                <div className="grid gap-4 py-4">
+                     <div className="space-y-2">
+                        <h3 className="font-semibold">Items</h3>
+                        {selectedOrder.items.map(item => (
+                            <div key={item.id} className="flex justify-between items-center text-sm">
+                                <div className="flex items-center gap-3">
+                                    <Image src={item.imageUrl} alt={item.name} width={50} height={60} className="rounded-md aspect-[3/4] object-cover"/>
+                                    <div>
+                                        <p className="font-medium">{item.name}</p>
+                                        <p className="text-xs text-muted-foreground">Qty: {item.quantity} | {item.size} / {item.color}</p>
+                                    </div>
+                                </div>
+                                <span className="font-medium">₹{(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <Separator/>
+                     <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <h3 className="font-semibold mb-2">Shipping Address</h3>
+                            <address className="not-italic text-muted-foreground">
+                                {selectedOrder.shippingAddress.name}<br />
+                                {selectedOrder.shippingAddress.address}<br />
+                                {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.state} {selectedOrder.shippingAddress.zip}<br/>
+                                {selectedOrder.shippingAddress.phone}
+                            </address>
+                        </div>
+                        <div>
+                            <h3 className="font-semibold mb-2">Order Summary</h3>
+                            <div className="text-muted-foreground space-y-1">
+                                <p className="flex justify-between"><span>Subtotal:</span> <span>₹{selectedOrder.total.toFixed(2)}</span></p>
+                                <p className="flex justify-between"><span>Shipping:</span> <span>Free</span></p>
+                                <p className="flex justify-between font-bold text-foreground"><span>Total:</span> <span>₹{selectedOrder.total.toFixed(2)}</span></p>
+                                {selectedOrder.trackingLink && (
+                                  <p className="flex justify-between items-center pt-2">
+                                    <span>Tracking:</span>
+                                    <Button variant="link" size="sm" asChild className="p-0 h-auto">
+                                      <Link href={selectedOrder.trackingLink} target="_blank" rel="noopener noreferrer">View Tracking</Link>
+                                    </Button>
+                                  </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </DialogContent>
+    </Dialog>
+
+
+    {/* Dispatch Alert Dialog */}
+    <AlertDialog open={isDispatchAlertOpen} onOpenChange={setIsDispatchAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Mark as Dispatched</AlertDialogTitle>
+            <AlertDialogDescription>
+                Enter the tracking link for order #{selectedOrder?.orderNumber}. This will update the status to "Dispatched" and save the link.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="tracking-link" className="text-right">
+                        Tracking Link
+                    </Label>
+                    <Input
+                        id="tracking-link"
+                        value={trackingLink}
+                        onChange={(e) => setTrackingLink(e.target.value)}
+                        className="col-span-3"
+                        placeholder="https://example.com/track/..."
+                    />
+                </div>
+            </div>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDispatchConfirm}>Confirm & Dispatch</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }

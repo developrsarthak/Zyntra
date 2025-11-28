@@ -66,7 +66,8 @@ export type Order = {
   total: number;
   shippingAddress: ShippingAddress;
   paymentMethod: 'Cash on Delivery';
-  status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
+  status: 'Pending' | 'Shipped' | 'Dispatched' | 'Delivered' | 'Cancelled';
   createdAt: FieldValue;
   orderNumber: string;
+  trackingLink?: string;
 };

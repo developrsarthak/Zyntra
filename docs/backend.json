@@ -101,8 +101,9 @@
           "required": ["name", "address", "city", "state", "zip", "phone"]
         },
         "paymentMethod": { "type": "string", "enum": ["Cash on Delivery"] },
-        "status": { "type": "string", "enum": ["Pending", "Shipped", "Delivered", "Cancelled"], "default": "Pending" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "status": { "type": "string", "enum": ["Pending", "Shipped", "Dispatched", "Delivered", "Cancelled"], "default": "Pending" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "trackingLink": { "type": "string", "format": "uri", "description": "A link to track the order shipment." }
       },
       "required": ["userId", "items", "total", "shippingAddress", "paymentMethod", "status", "createdAt"]
     }
