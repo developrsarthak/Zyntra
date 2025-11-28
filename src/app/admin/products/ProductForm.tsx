@@ -59,7 +59,7 @@ export default function ProductForm() {
       description: '',
       price: 0,
       category: 'Fashion',
-      seller: 'Resellify',
+      seller: 'Zyntraa',
       stock: 100,
       imageUrl: '',
       imageHint: '',

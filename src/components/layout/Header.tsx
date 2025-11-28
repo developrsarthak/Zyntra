@@ -84,7 +84,7 @@ export default function Header() {
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Sparkles className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold font-headline text-primary">Resellify Admin</span>
+            <span className="text-xl font-bold font-headline text-primary">Zyntraa Admin</span>
           </Link>
           <Link
             href="/admin"
@@ -123,7 +123,7 @@ export default function Header() {
                 className="flex items-center gap-2 text-lg font-semibold"
               >
                 <Sparkles className="h-6 w-6 text-primary" />
-                <span className="text-xl font-bold font-headline text-primary">Resellify Admin</span>
+                <span className="text-xl font-bold font-headline text-primary">Zyntraa Admin</span>
               </Link>
               <Link href="/admin" className="hover:text-foreground">
                 Dashboard
@@ -190,7 +190,7 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-primary" />
             <span className="text-xl font-bold font-headline text-primary">
-              Resellify
+              Zyntraa
             </span>
           </Link>
           {!isMobile && (
@@ -229,7 +229,7 @@ export default function Header() {
                          <Link href="/" className="flex items-center gap-2 mb-4">
                             <Sparkles className="h-6 w-6 text-primary" />
                             <span className="text-xl font-bold font-headline text-primary">
-                              Resellify
+                              Zyntraa
                             </span>
                           </Link>
                         <div className="relative w-full">

@@ -25,7 +25,7 @@ export async function getShareableProductCaption(
     const result = await generateProductCaption(aiInput);
 
     const formattedMessage = `
-✨ Check out this amazing product from Resellify! ✨
+✨ Check out this amazing product from Zyntraa! ✨
 
 *${product.name}*
 

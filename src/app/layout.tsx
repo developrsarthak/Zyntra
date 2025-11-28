@@ -6,7 +6,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { CartProvider } from '@/context/CartContext';
 
 export const metadata: Metadata = {
-  title: 'Resellify',
+  title: 'Zyntraa',
   description:
     'A modern, scalable reselling marketplace application. Browse products, share them with your margin, and manage your earnings seamlessly.',
 };

@@ -89,7 +89,7 @@ export default function CheckoutPage() {
       paymentMethod: 'Cash on Delivery',
       status: 'Pending',
       createdAt: serverTimestamp(),
-      orderNumber: `RESELL-${Date.now()}`
+      orderNumber: `ZYNTRAA-${Date.now()}`
     };
 
     try {
