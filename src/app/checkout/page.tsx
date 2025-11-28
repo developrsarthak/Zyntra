@@ -10,13 +10,12 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import Header from '@/components/layout/Header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import {
   Form,
@@ -75,29 +74,20 @@ export default function CheckoutPage() {
     if (!user || cart.length === 0) return;
     setIsSubmitting(true);
 
+    const orderData = {
+      userId: user.uid,
+      items: cart,
+      total: total,
+      shippingAddress: data,
+      paymentMethod: 'Cash on Delivery',
+      status: 'Pending',
+      createdAt: serverTimestamp(),
+      orderNumber: `RESELL-${Date.now()}`
+    };
+
     try {
-      const orderData = {
-        userId: user.uid,
-        items: cart,
-        total: total,
-        shippingAddress: data,
-        paymentMethod: 'Cash on Delivery',
-        status: 'Pending',
-        createdAt: serverTimestamp(),
-        orderNumber: `RESELL-${Date.now()}`
-      };
-      
       const ordersRef = collection(firestore, 'orders');
-      const docRef = await addDoc(ordersRef, orderData).catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-          path: ordersRef.path,
-          operation: 'create',
-          requestResourceData: orderData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        // Throw an error to be caught by the outer try/catch
-        throw new Error('Permission denied');
-      });
+      const docRef = await addDoc(ordersRef, orderData);
 
       // Clear the cart after successful order placement
       await clearCart();
@@ -111,6 +101,14 @@ export default function CheckoutPage() {
 
     } catch (error) {
       console.error('Error placing order: ', error);
+      
+      const permissionError = new FirestorePermissionError({
+        path: collection(firestore, 'orders').path,
+        operation: 'create',
+        requestResourceData: orderData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+
       toast({
         variant: 'destructive',
         title: 'Order Failed',
