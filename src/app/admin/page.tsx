@@ -6,6 +6,8 @@ import { useUser, useDoc, useFirestore } from '@/firebase';
 import Header from '@/components/layout/Header';
 import { Loader2 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import ProductsPage from './products/page';
 
 type UserProfile = {
   id: string;
@@ -15,6 +17,7 @@ type UserProfile = {
 
 export default function AdminPage() {
   const { user, loading: userLoading } = useUser();
+  const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
@@ -31,10 +34,8 @@ export default function AdminPage() {
   useEffect(() => {
     if (!loading) {
       if (!user) {
-        // Not logged in at all
         router.push('/admin/login');
       } else if (!isAuthorized) {
-        // Logged in, but not an admin
         toast({
           variant: 'destructive',
           title: 'Access Denied',
@@ -43,7 +44,7 @@ export default function AdminPage() {
         router.push('/');
       }
     }
-  }, [loading, user, isAuthorized, router]);
+  }, [loading, user, isAuthorized, router, toast]);
 
   if (loading) {
     return (
@@ -60,12 +61,7 @@ export default function AdminPage() {
         <Header />
         <main className="flex-1">
           <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold font-headline">Admin Panel</h1>
-              <p className="text-muted-foreground">
-                Welcome, {userProfile.displayName || 'Admin'}! Manage your products here.
-              </p>
-            </div>
+            <ProductsPage />
           </div>
         </main>
       </div>

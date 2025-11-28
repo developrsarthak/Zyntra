@@ -30,6 +30,40 @@
         }
       },
       "required": ["uid", "email", "role"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "A product available for sale in the application.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the product." },
+        "description": { "type": "string", "description": "A detailed description of the product." },
+        "price": { "type": "number", "description": "The base price of the product." },
+        "category": { "type": "string", "description": "The category the product belongs to." },
+        "imageUrl": { "type": "string", "format": "uri", "description": "The URL for the main product image." },
+        "imageHint": { "type": "string", "description": "AI hint for the product image." },
+        "rating": { "type": "number", "description": "The average product rating." },
+        "reviews": { "type": "number", "description": "The number of reviews for the product." },
+        "seller": { "type": "string", "description": "The name of the seller or brand." },
+        "stock": { "type": "number", "description": "The available stock for the product." },
+        "sizes": { "type": "array", "items": { "type": "string" }, "description": "Available sizes for the product." },
+        "colors": { "type": "array", "items": { "type": "string" }, "description": "Available colors for the product." },
+        "images": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "hint": { "type": "string" }
+            },
+            "required": ["id", "url"]
+          }, 
+          "description": "A list of additional product images." 
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the product was created." }
+      },
+      "required": ["name", "description", "price", "category", "imageUrl", "seller", "stock", "createdAt"]
     }
   },
   "auth": {
@@ -41,6 +75,12 @@
         "$ref": "#/entities/user"
       },
       "description": "Stores user profile information."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/product"
+      },
+      "description": "Stores all product information for the marketplace."
     }
   }
 }
