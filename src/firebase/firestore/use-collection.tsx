@@ -18,7 +18,7 @@ interface DocumentData {
 }
 
 export function useCollection<T extends DocumentData>(
-  collectionName: string,
+  collectionPath: string,
   options?: {
     where?: [string, '==', any];
   }
@@ -28,14 +28,24 @@ export function useCollection<T extends DocumentData>(
   const [loading, setLoading] = useState(true);
 
   const memoizedQuery = useMemo(() => {
-    let q: Query | CollectionReference = collection(db, collectionName);
-    if (options?.where) {
+    // Return null if db or path is not available, to prevent running the query
+    if (!db || !collectionPath) return null;
+    let q: Query | CollectionReference = collection(db, collectionPath);
+    if (options?.where && options.where[2]) { // Ensure the value for where clause is not undefined
       q = query(q, where(...options.where));
     }
     return q;
-  }, [db, collectionName, options?.where]);
+  }, [db, collectionPath, options?.where]);
 
   useEffect(() => {
+    if (!memoizedQuery) {
+        // If there's no query, it might be because dependencies are not ready (e.g., user not logged in).
+        // We can set loading to false and data to empty array.
+        setLoading(false);
+        setData([]);
+        return;
+    }
+    setLoading(true);
     const unsubscribe = onSnapshot(
       memoizedQuery,
       (snapshot) => {
@@ -47,18 +57,19 @@ export function useCollection<T extends DocumentData>(
         setLoading(false);
       },
       (error) => {
+        const path = (memoizedQuery as CollectionReference).path || collectionPath;
         const permissionError = new FirestorePermissionError({
-          path: (memoizedQuery as CollectionReference).path,
+          path: path,
           operation: 'list',
         });
         errorEmitter.emit('permission-error', permissionError);
-        console.error(`Error fetching collection ${collectionName}:`, error);
+        console.error(`Error fetching collection ${collectionPath}:`, error);
         setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [memoizedQuery, collectionName]);
+  }, [memoizedQuery, collectionPath]);
 
   return { data, loading };
 }

@@ -143,6 +143,21 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["code", "discountPercentage", "expiresAt", "isActive", "createdAt"]
+    },
+    "review": {
+      "title": "Review",
+      "description": "A user review for a product.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The ID of the user who wrote the review." },
+        "userName": { "type": "string", "description": "The name of the user." },
+        "userImage": { "type": "string", "format": "uri", "description": "The profile picture of the user." },
+        "productId": { "type": "string", "description": "The ID of the product being reviewed." },
+        "rating": { "type": "number", "description": "The star rating from 1 to 5." },
+        "comment": { "type": "string", "description": "The text content of the review." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the review was created." }
+      },
+      "required": ["userId", "userName", "productId", "rating", "comment", "createdAt"]
     }
   },
   "auth": {
@@ -160,6 +175,12 @@
         "$ref": "#/entities/product"
       },
       "description": "Stores all product information for the marketplace."
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/review"
+      },
+      "description": "Stores all reviews for a specific product."
     },
     "/users/{userId}/cart/{cartItemId}": {
       "schema": {

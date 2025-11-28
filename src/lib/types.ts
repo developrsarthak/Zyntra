@@ -97,3 +97,14 @@ export type Coupon = {
   isActive: boolean;
   createdAt: FieldValue;
 };
+
+export type Review = {
+    id: string;
+    userId: string;
+    userName: string;
+    userImage: string | null;
+    productId: string;
+    rating: number;
+    comment: string;
+    createdAt: FieldValue;
+}

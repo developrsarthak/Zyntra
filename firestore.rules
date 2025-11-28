@@ -20,6 +20,19 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if true;
       allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+      // Rules for reviews subcollection
+      match /reviews/{reviewId} {
+        allow read: if true;
+        // User must be authenticated to create a review
+        // User can only create a review with their own userId
+        // A user can only write one review per product (document ID is user's UID)
+        allow create: if request.auth != null 
+          && request.auth.uid == request.resource.data.userId
+          && request.auth.uid == reviewId;
+        // User can only update or delete their own review
+        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      }
     }
 
     match /users/{userId}/cart/{cartItemId} {

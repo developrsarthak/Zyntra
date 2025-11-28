@@ -8,6 +8,8 @@ import ProductCarousel from '@/components/home/ProductCarousel';
 import { useDoc, useCollection } from '@/firebase';
 import type { Product } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import ProductReviews from '@/components/product/ProductReviews';
+import { Separator } from '@/components/ui/separator';
 
 type ProductPageProps = {
   params: {
@@ -40,7 +42,7 @@ export default function ProductPage({ params: { id } }: ProductPageProps) {
 
   const relatedProducts = allProducts
     .filter(
-      (p) => p.category === product.category && p.id !== product.id
+      (p) => p.category === product.category && p.id !== id
     )
     .slice(0, 8);
 
@@ -56,6 +58,8 @@ export default function ProductPage({ params: { id } }: ProductPageProps) {
             />
             <ProductInfo product={productWithId} />
           </div>
+           <Separator className="my-8 md:my-12" />
+          <ProductReviews productId={id} />
           <div className="mt-16">
             <ProductCarousel
               title="Related Products"
