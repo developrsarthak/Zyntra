@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function ProductsTable() {
   const { data: products, loading } = useCollection<Product>('products');
@@ -52,7 +53,7 @@ export default function ProductsTable() {
       </TableHeader>
       <TableBody>
         {products.map((product) => (
-          <TableRow key={product.id}>
+          <TableRow key={product.id} className={cn(product.stock < 10 && 'bg-destructive/10')}>
             <TableCell className="hidden sm:table-cell">
               <Image
                 alt={product.name}
@@ -70,7 +71,9 @@ export default function ProductsTable() {
             <TableCell className="hidden md:table-cell">
               ₹{product.price.toFixed(2)}
             </TableCell>
-            <TableCell className="hidden md:table-cell">{product.stock}</TableCell>
+            <TableCell className={cn("hidden md:table-cell", product.stock < 10 && "text-destructive font-bold")}>
+              {product.stock}
+            </TableCell>
             <TableCell>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

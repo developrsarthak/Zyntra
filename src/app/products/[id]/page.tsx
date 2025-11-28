@@ -62,7 +62,7 @@ export default function ProductPage({ params: { id } }: ProductPageProps) {
           <ProductReviews productId={id} />
           <div className="mt-16">
             <ProductCarousel
-              title="Related Products"
+              title="You Might Also Like"
               products={relatedProducts}
             />
           </div>
