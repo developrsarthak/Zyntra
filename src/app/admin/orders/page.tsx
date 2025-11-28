@@ -248,15 +248,17 @@ export default function OrdersPage() {
                                 <p className="flex justify-between"><span>Subtotal:</span> <span>₹{selectedOrder.total.toFixed(2)}</span></p>
                                 <p className="flex justify-between"><span>Shipping:</span> <span>Free</span></p>
                                 <p className="flex justify-between font-bold text-foreground"><span>Total:</span> <span>₹{selectedOrder.total.toFixed(2)}</span></p>
-                                {selectedOrder.trackingLink && (
-                                  <p className="flex justify-between items-center pt-2">
-                                    <span>Tracking:</span>
-                                    <Button variant="link" size="sm" asChild className="p-0 h-auto">
-                                      <Link href={selectedOrder.trackingLink} target="_blank" rel="noopener noreferrer">View Tracking</Link>
-                                    </Button>
-                                  </p>
-                                )}
                             </div>
+                            {selectedOrder.trackingLink && (
+                              <div className="mt-4">
+                                <h3 className="font-semibold mb-2">Tracking</h3>
+                                <Button variant="outline" size="sm" asChild>
+                                  <Link href={selectedOrder.trackingLink} target="_blank" rel="noopener noreferrer">
+                                    Track Package
+                                  </Link>
+                                </Button>
+                              </div>
+                            )}
                         </div>
                     </div>
                 </div>
