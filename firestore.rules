@@ -13,7 +13,7 @@ service cloud.firestore {
       allow update: if request.auth != null && 
         (
           ( get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' && request.resource.data.keys().hasOnly(['role']) ) ||
-          ( request.auth.uid == userId && !(request.resource.data.role != resource.data.role) )
+          ( request.auth.uid == userId && !(request.resource.data.role != resource.data.role) && request.resource.data.keys().hasAny(['displayName', 'photoURL', 'shippingAddress']))
         );
     }
 

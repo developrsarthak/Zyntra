@@ -5,8 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCart } from '@/context/CartContext';
-import { useUser, useFirestore } from '@/firebase';
-import { addDoc, collection, serverTimestamp, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc } from '@/firebase';
+import { addDoc, collection, serverTimestamp, doc, getDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import Header from '@/components/layout/Header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,8 +31,9 @@ import { Loader2, Ticket } from 'lucide-react';
 import Image from 'next/image';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { useEffect, useState } from 'react';
-import type { Coupon, Order } from '@/lib/types';
+import { useEffect, useState, useMemo } from 'react';
+import type { Coupon, Order, UserProfile } from '@/lib/types';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const addressSchema = z.object({
   name: z.string().min(1, 'Full name is required'),
@@ -42,6 +43,12 @@ const addressSchema = z.object({
   zip: z.string().min(1, 'ZIP code is required'),
   phone: z.string().min(1, 'Phone number is required'),
 });
+
+const checkoutFormSchema = addressSchema.extend({
+    saveAddress: z.boolean().default(false).optional(),
+});
+
+type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
 export default function CheckoutPage() {
   const { user } = useUser();
@@ -55,6 +62,10 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  
+  const userDocPath = useMemo(() => user ? `users/${user.uid}` : '', [user]);
+  const { data: userProfile, loading: userProfileLoading } = useDoc<UserProfile>(userDocPath);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -64,8 +75,8 @@ export default function CheckoutPage() {
   const discount = appliedCoupon ? (subtotal * appliedCoupon.discountPercentage) / 100 : 0;
   const total = subtotal - discount;
 
-  const form = useForm<z.infer<typeof addressSchema>>({
-    resolver: zodResolver(addressSchema),
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
       name: '',
       address: '',
@@ -73,8 +84,18 @@ export default function CheckoutPage() {
       state: '',
       zip: '',
       phone: '',
+      saveAddress: true,
     },
   });
+
+  useEffect(() => {
+    if (userProfile?.shippingAddress) {
+      form.reset({
+        ...form.getValues(),
+        ...userProfile.shippingAddress,
+      });
+    }
+  }, [userProfile, form]);
 
    const handleApplyCoupon = async () => {
     if (!couponCode) return;
@@ -118,7 +139,7 @@ export default function CheckoutPage() {
   };
 
 
-  const onSubmit = async (data: z.infer<typeof addressSchema>) => {
+  const onSubmit = async (data: CheckoutFormValues) => {
     if (!user || cart.length === 0) {
         toast({
             variant: "destructive",
@@ -129,12 +150,14 @@ export default function CheckoutPage() {
     }
     setIsSubmitting(true);
 
+    const { saveAddress, ...shippingAddress } = data;
+
     const orderData: Omit<Order, 'id'> = {
       userId: user.uid,
       items: cart,
       subtotal: subtotal,
       total: total,
-      shippingAddress: data,
+      shippingAddress: shippingAddress,
       paymentMethod: 'Cash on Delivery',
       status: 'Pending',
       createdAt: serverTimestamp(),
@@ -149,6 +172,12 @@ export default function CheckoutPage() {
     }
 
     try {
+      // Save address if requested
+      if (saveAddress) {
+        const userRef = doc(firestore, 'users', user.uid);
+        await updateDoc(userRef, { shippingAddress });
+      }
+      
       const ordersRef = collection(firestore, 'orders');
       const docRef = await addDoc(ordersRef, orderData);
 
@@ -198,6 +227,8 @@ export default function CheckoutPage() {
                     <CardTitle>Shipping Address</CardTitle>
                   </CardHeader>
                   <CardContent className="grid md:grid-cols-2 gap-4">
+                    {userProfileLoading ? <Loader2 className="animate-spin" /> : (
+                    <>
                     <FormField
                       control={form.control}
                       name="name"
@@ -276,6 +307,27 @@ export default function CheckoutPage() {
                         </FormItem>
                       )}
                     />
+                    <FormField
+                        control={form.control}
+                        name="saveAddress"
+                        render={({ field }) => (
+                            <FormItem className="md:col-span-2 flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>
+                                    Save this address for future use
+                                    </FormLabel>
+                                </div>
+                            </FormItem>
+                        )}
+                        />
+                    </>
+                    )}
                   </CardContent>
                 </Card>
               </div>

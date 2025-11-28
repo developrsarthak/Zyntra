@@ -33,6 +33,7 @@ export type UserProfile = {
   displayName: string | null;
   photoURL: string | null;
   role: 'admin' | 'user';
+  shippingAddress?: ShippingAddress;
   createdAt: FieldValue;
 };
 

@@ -27,6 +27,18 @@
           "type": "string",
           "description": "The user's role.",
           "enum": ["admin", "user"]
+        },
+        "shippingAddress": {
+          "type": "object",
+          "description": "The user's saved shipping address.",
+          "properties": {
+            "name": { "type": "string" },
+            "address": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "zip": { "type": "string" },
+            "phone": { "type": "string" }
+          }
         }
       },
       "required": ["uid", "email", "role"]
