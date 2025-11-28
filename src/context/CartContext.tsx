@@ -59,7 +59,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       const existingItem = docSnap.data() as CartItem;
       await updateDoc(itemDocRef, { quantity: existingItem.quantity + 1 });
     } else {
-      await setDoc(itemDocRef, itemToAdd);
+      await setDoc(itemDocRef, {
+        ...itemToAdd,
+        quantity: 1
+      });
     }
   };
 
