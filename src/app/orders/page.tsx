@@ -15,6 +15,8 @@ import { Separator } from '@/components/ui/separator';
 import { Loader2, ShoppingBag } from 'lucide-react';
 import Image from 'next/image';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function OrdersPage() {
   const { user } = useUser();
@@ -22,7 +24,12 @@ export default function OrdersPage() {
     where: ['userId', '==', user?.uid || ''],
   });
 
-  const sortedOrders = orders.sort((a, b) => (b.createdAt as any) - (a.createdAt as any));
+  const sortedOrders = orders.sort((a, b) => {
+    const dateA = (a.createdAt as any)?.toDate ? (a.createdAt as any).toDate() : new Date(0);
+    const dateB = (b.createdAt as any)?.toDate ? (b.createdAt as any).toDate() : new Date(0);
+    return dateB.getTime() - dateA.getTime();
+  });
+
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -58,7 +65,7 @@ export default function OrdersPage() {
                             <div className="mb-2 sm:mb-0">
                                 <p className="font-bold text-base">Order #{order.orderNumber}</p>
                                 <p className="text-sm text-muted-foreground">
-                                    {format(new Date((order.createdAt as any)?.toDate()), 'PPP')}
+                                    {order.createdAt ? format(new Date((order.createdAt as any)?.toDate()), 'PPP') : 'N/A'}
                                 </p>
                             </div>
                             <div className="flex items-center gap-4">
@@ -72,7 +79,7 @@ export default function OrdersPage() {
                       <AccordionContent className="px-6 pb-6">
                         <div className="space-y-4">
                           {order.items.map((item) => (
-                             <div key={item.productId} className="flex justify-between items-center text-sm">
+                             <div key={item.id} className="flex justify-between items-center text-sm">
                                 <div className="flex items-center gap-3">
                                     <Image src={item.imageUrl} alt={item.name} width={50} height={60} className="rounded-md aspect-[3/4] object-cover"/>
                                     <div>
@@ -99,6 +106,16 @@ export default function OrdersPage() {
                                     <p className="text-muted-foreground">
                                         {order.paymentMethod}
                                     </p>
+                                     {order.trackingLink && (
+                                      <div className="mt-2">
+                                        <h3 className="font-semibold mb-1">Tracking</h3>
+                                         <Button variant="link" size="sm" asChild className="p-0 h-auto">
+                                          <Link href={order.trackingLink} target="_blank" rel="noopener noreferrer">
+                                            Track your package
+                                          </Link>
+                                        </Button>
+                                      </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
