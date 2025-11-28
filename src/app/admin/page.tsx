@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser, useDoc } from '@/firebase';
+import { useUser, useDoc, useFirestore } from '@/firebase';
 import Header from '@/components/layout/Header';
 import { Loader2 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 
 type UserProfile = {
   id: string;
@@ -19,23 +18,32 @@ export default function AdminPage() {
   const router = useRouter();
   const firestore = useFirestore();
 
-  const userDocRef = useMemo(() => {
-    if (!user?.uid) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [user?.uid, firestore]);
+  const userDocRefPath = useMemo(() => {
+    if (!user?.uid) return '';
+    return `users/${user.uid}`;
+  }, [user?.uid]);
 
-  const { data: userProfile, loading: profileLoading } = useDoc<UserProfile>(
-    userDocRef?.path || ''
-  );
-
+  const { data: userProfile, loading: profileLoading } = useDoc<UserProfile>(userDocRefPath);
+  
   const loading = userLoading || profileLoading;
   const isAuthorized = user && userProfile && userProfile.role === 'admin';
 
   useEffect(() => {
-    if (!loading && !isAuthorized) {
-      router.push('/admin/login');
+    if (!loading) {
+      if (!user) {
+        // Not logged in at all
+        router.push('/admin/login');
+      } else if (!isAuthorized) {
+        // Logged in, but not an admin
+        toast({
+          variant: 'destructive',
+          title: 'Access Denied',
+          description: 'You do not have permission to view this page.',
+        });
+        router.push('/');
+      }
     }
-  }, [loading, isAuthorized, router]);
+  }, [loading, user, isAuthorized, router]);
 
   if (loading) {
     return (
@@ -64,5 +72,6 @@ export default function AdminPage() {
     );
   }
 
+  // This will show briefly while redirecting
   return null;
 }

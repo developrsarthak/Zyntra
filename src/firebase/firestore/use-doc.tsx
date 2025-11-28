@@ -10,25 +10,25 @@ interface DocumentData {
   [key: string]: any;
 }
 
-export function useDoc<T extends DocumentData>(
-  collectionName: string,
-  docId: string
-) {
+export function useDoc<T extends DocumentData>(docPath: string) {
   const db = useFirestore();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
 
   const memoizedDocRef = useMemo(() => {
-    if (!db || !collectionName || !docId) return null;
-    return doc(db, collectionName, docId) as DocumentReference<T>;
-  }, [db, collectionName, docId]);
+    if (!db || !docPath) return null;
+    // docPath is expected to be like 'collectionName/docId'
+    return doc(db, docPath) as DocumentReference<T>;
+  }, [db, docPath]);
 
   useEffect(() => {
     if (!memoizedDocRef) {
-      setLoading(false);
+      setData(null);
+      setLoading(!docPath); // If docPath is empty, we are still loading, otherwise no doc to fetch.
       return;
     }
 
+    setLoading(true);
     const unsubscribe = onSnapshot(
       memoizedDocRef,
       (doc) => {
@@ -45,13 +45,14 @@ export function useDoc<T extends DocumentData>(
           operation: 'get',
         });
         errorEmitter.emit('permission-error', permissionError);
-        console.error(`Error fetching document ${collectionName}/${docId}:`, error);
+        console.error(`Error fetching document ${docPath}:`, error);
+        setData(null);
         setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [memoizedDocRef, collectionName, docId]);
+  }, [memoizedDocRef, docPath]);
 
   return { data, loading };
 }
