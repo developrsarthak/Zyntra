@@ -9,7 +9,7 @@ import {
   Sparkles,
   Shield,
   LogOut,
-  LogIn,
+  Heart,
   Package,
   Home,
   Users,
@@ -39,8 +39,9 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useMemo, useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { Badge } from '../ui/badge';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { Category } from '@/lib/types';
+import { useWishlist } from '@/context/WishlistContext';
 
 type UserProfile = {
   id: string;
@@ -52,8 +53,11 @@ export default function Header() {
   const isMobile = useIsMobile();
   const { user, loading } = useUser();
   const { cart } = useCart();
+  const { wishlist } = useWishlist();
   const [isClient, setIsClient] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const { data: categories } = useCollection<Category>('categories');
 
   useEffect(() => {
@@ -70,6 +74,15 @@ export default function Header() {
   const { data: userProfile } = useDoc<UserProfile>(userDocRefPath);
 
   const isAdmin = userProfile?.role === 'admin';
+
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (searchQuery.trim() === '') {
+      router.push('/products');
+    } else {
+      router.push(`/products?q=${encodeURIComponent(searchQuery)}`);
+    }
+  };
 
   const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -146,14 +159,16 @@ export default function Header() {
         </Sheet>
         <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
           <div className="ml-auto flex-1 sm:flex-initial">
-             <div className="relative">
+             <form onSubmit={handleSearch} className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Search products..."
                 className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px]"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
-            </div>
+            </form>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -196,8 +211,11 @@ export default function Header() {
           </Link>
           {!isMobile && (
              <nav className="flex items-center gap-4 text-sm">
+                <Link href="/products" className="text-muted-foreground transition-colors hover:text-foreground font-semibold">
+                    All Products
+                </Link>
                 {categories.slice(0,4).map(category => (
-                    <Link key={category.id} href="#" className="text-muted-foreground transition-colors hover:text-foreground">
+                    <Link key={category.id} href={`/products?category=${category.name}`} className="text-muted-foreground transition-colors hover:text-foreground">
                         {category.name}
                     </Link>
                 ))}
@@ -207,14 +225,16 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end gap-4">
           <div className="hidden w-full max-w-sm items-center lg:flex">
-            <div className="relative w-full">
+            <form onSubmit={handleSearch} className="relative w-full">
               <Input
                 type="search"
                 placeholder="Search products..."
                 className="pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            </div>
+            </form>
           </div>
           <div className="flex items-center gap-2">
              {isMobile ? (
@@ -233,17 +253,22 @@ export default function Header() {
                               Zyntraa
                             </span>
                           </Link>
-                        <div className="relative w-full">
+                        <form onSubmit={handleSearch} className="relative w-full">
                            <Input
                             type="search"
                             placeholder="Search products..."
                             className="pl-10"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
                           />
                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        </div>
+                        </form>
                         <nav className="flex flex-col gap-4 text-base mt-4">
+                            <Link href="/products" className="font-semibold transition-colors hover:text-primary">
+                                All Products
+                            </Link>
                             {categories.map(category => (
-                                <Link key={category.id} href="#" className="text-foreground transition-colors hover:text-primary">
+                                <Link key={category.id} href={`/products?category=${category.name}`} className="text-foreground transition-colors hover:text-primary">
                                     {category.name}
                                 </Link>
                             ))}
@@ -269,6 +294,17 @@ export default function Header() {
                   </Sheet>
              ): (
                 <>
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href="/wishlist" className="relative">
+                        <Heart className="h-5 w-5" />
+                        {isClient && wishlist.length > 0 && (
+                           <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center rounded-full p-0 text-xs">
+                            {wishlist.length}
+                          </Badge>
+                        )}
+                        <span className="sr-only">Wishlist</span>
+                      </Link>
+                    </Button>
                     <Button variant="ghost" size="icon" asChild>
                       <Link href="/cart" className="relative">
                         <ShoppingCart className="h-5 w-5" />
@@ -304,6 +340,12 @@ export default function Header() {
                              <Link href="/orders">
                               <ShoppingBag className="mr-2 h-4 w-4" />
                               <span>My Orders</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                             <Link href="/wishlist">
+                              <Heart className="mr-2 h-4 w-4" />
+                              <span>Wishlist</span>
                             </Link>
                           </DropdownMenuItem>
                            <DropdownMenuItem asChild>

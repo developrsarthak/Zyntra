@@ -15,6 +15,11 @@ service cloud.firestore {
           ( get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' && request.resource.data.keys().hasOnly(['role']) ) ||
           ( request.auth.uid == userId && !(request.resource.data.role != resource.data.role) && request.resource.data.keys().hasAny(['displayName', 'photoURL', 'shippingAddress']))
         );
+
+      // Rules for wishlist subcollection
+      match /wishlist/{productId} {
+        allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+      }
     }
 
     match /products/{productId} {

@@ -50,7 +50,9 @@
       "properties": {
         "name": { "type": "string", "description": "The name of the product." },
         "description": { "type": "string", "description": "A detailed description of the product." },
-        "price": { "type": "number", "description": "The base price of the product." },
+        "price": { "type": "number", "description": "The current price of the product." },
+        "regularPrice": { "type": "number", "description": "The regular (non-sale) price of the product." },
+        "salePrice": { "type": "number", "description": "The sale price of the product, if applicable." },
         "category": { "type": "string", "description": "The category the product belongs to." },
         "imageUrl": { "type": "string", "format": "uri", "description": "The URL for the main product image." },
         "imageHint": { "type": "string", "description": "AI hint for the product image." },
@@ -91,6 +93,16 @@
         "color": { "type": "string" }
       },
       "required": ["productId", "name", "price", "imageUrl", "quantity", "size", "color"]
+    },
+     "wishlistItem": {
+      "title": "Wishlist Item",
+      "description": "Represents a product added to a user's wishlist.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "addedAt"]
     },
     "order": {
       "title": "Order",
@@ -181,6 +193,12 @@
         "$ref": "#/entities/user"
       },
       "description": "Stores user profile information."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": {
+        "$ref": "#/entities/wishlistItem"
+      },
+      "description": "A user's wishlist items."
     },
     "/products/{productId}": {
       "schema": {

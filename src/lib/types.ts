@@ -14,6 +14,8 @@ export type Product = {
   name: string;
   description: string;
   price: number;
+  regularPrice?: number;
+  salePrice?: number;
   category: string;
   imageUrl: string;
   imageHint: string;
@@ -61,6 +63,11 @@ export type CartItem = {
   quantity: number;
   size: string;
   color: string;
+};
+
+export type WishlistItem = {
+    productId: string;
+    addedAt: FieldValue;
 };
 
 export type ShippingAddress = {
