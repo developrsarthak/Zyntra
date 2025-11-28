@@ -36,7 +36,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useUser } from '@/firebase';
 import { categories } from '@/lib/data';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { Badge } from '../ui/badge';
 
@@ -50,6 +50,12 @@ export default function Header() {
   const isMobile = useIsMobile();
   const { user, loading } = useUser();
   const { cart } = useCart();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const userDocRefPath = useMemo(() => {
@@ -265,7 +271,7 @@ export default function Header() {
                     <Button variant="ghost" size="icon" asChild>
                       <Link href="/cart" className="relative">
                         <ShoppingCart className="h-5 w-5" />
-                        {cartItemCount > 0 && (
+                        {isClient && cartItemCount > 0 && (
                            <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center rounded-full p-0 text-xs">
                             {cartItemCount}
                           </Badge>
