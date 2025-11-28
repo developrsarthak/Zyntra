@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Star, TrendingUp, Share2, ShoppingCart, Loader2, Info } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Star, TrendingUp, Share2, ShoppingCart, Loader2, Info, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const { addToCart } = useCart();
+  const router = useRouter();
 
   const finalPrice = product.price + margin;
 
@@ -65,8 +67,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     });
   };
 
-  const handleAddToCart = () => {
-    addToCart({
+  const itemPayload = {
       productId: product.id,
       name: product.name,
       price: product.price,
@@ -74,12 +75,20 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       quantity: 1,
       size: selectedSize,
       color: selectedColor,
-    });
+  };
+
+  const handleAddToCart = () => {
+    addToCart(itemPayload);
     toast({
       title: "Added to Cart",
       description: `${product.name} has been added to your cart.`,
     });
   };
+
+  const handleBuyNow = () => {
+    addToCart(itemPayload);
+    router.push('/checkout');
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -177,9 +186,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </Alert>
 
       <div className="flex gap-4">
-        <Button size="lg" className="flex-1" onClick={handleAddToCart}>
+        <Button size="lg" className="flex-1" variant="outline" onClick={handleAddToCart}>
           <ShoppingCart />
           <span>Add to Cart</span>
+        </Button>
+         <Button size="lg" className="flex-1" onClick={handleBuyNow}>
+          <Zap />
+          <span>Buy Now</span>
         </Button>
       </div>
     </div>
