@@ -10,6 +10,11 @@ import {
   Shield,
   LogOut,
   LogIn,
+  Package,
+  Home,
+  Users,
+  LineChart,
+  ShoppingBag,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,10 +35,27 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useUser } from '@/firebase';
 import { categories } from '@/lib/data';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { useMemo } from 'react';
+
+type UserProfile = {
+  id: string;
+  role: 'admin' | 'user';
+  displayName: string;
+};
 
 export default function Header() {
   const isMobile = useIsMobile();
   const { user, loading } = useUser();
+
+  const userDocRefPath = useMemo(() => {
+    if (!user?.uid) return '';
+    return `users/${user.uid}`;
+  }, [user?.uid]);
+
+  const { data: userProfile } = useDoc<UserProfile>(userDocRefPath);
+
+  const isAdmin = userProfile?.role === 'admin';
 
   const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -42,6 +64,114 @@ export default function Header() {
       .map((n) => n[0])
       .join('');
   };
+
+  if (isAdmin) {
+    return (
+       <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+        <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-lg font-semibold md:text-base"
+          >
+            <Sparkles className="h-6 w-6 text-primary" />
+            <span className="text-xl font-bold font-headline text-primary">Resellify Admin</span>
+          </Link>
+          <Link
+            href="/admin"
+            className="text-foreground transition-colors hover:text-foreground"
+          >
+            Dashboard
+          </Link>
+           <Link
+            href="#"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Orders
+          </Link>
+          <Link
+            href="/admin"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Products
+          </Link>
+        </nav>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 md:hidden"
+            >
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left">
+            <nav className="grid gap-6 text-lg font-medium">
+              <Link
+                href="#"
+                className="flex items-center gap-2 text-lg font-semibold"
+              >
+                <Sparkles className="h-6 w-6 text-primary" />
+                <span className="text-xl font-bold font-headline text-primary">Resellify Admin</span>
+              </Link>
+              <Link href="/admin" className="hover:text-foreground">
+                Dashboard
+              </Link>
+              <Link
+                href="#"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Orders
+              </Link>
+              <Link
+                href="/admin"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Products
+              </Link>
+            </nav>
+          </SheetContent>
+        </Sheet>
+        <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+          <div className="ml-auto flex-1 sm:flex-initial">
+             <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search products..."
+                className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px]"
+              />
+            </div>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" size="icon" className="rounded-full">
+                 <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'Admin'} />
+                    <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                  </Avatar>
+                <span className="sr-only">Toggle user menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuSeparator />
+               <DropdownMenuItem asChild>
+                 <Link href="/signout">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sign out</span>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+    )
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">

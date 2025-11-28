@@ -19,7 +19,6 @@ export default function AdminPage() {
   const { user, loading: userLoading } = useUser();
   const { toast } = useToast();
   const router = useRouter();
-  const firestore = useFirestore();
 
   const userDocRefPath = useMemo(() => {
     if (!user?.uid) return '';
@@ -29,13 +28,13 @@ export default function AdminPage() {
   const { data: userProfile, loading: profileLoading } = useDoc<UserProfile>(userDocRefPath);
   
   const loading = userLoading || profileLoading;
-  const isAuthorized = user && userProfile && userProfile.role === 'admin';
+  const isAuthorized = !loading && user && userProfile && userProfile.role === 'admin';
 
   useEffect(() => {
     if (!loading) {
       if (!user) {
         router.push('/admin/login');
-      } else if (!isAuthorized) {
+      } else if (userProfile && userProfile.role !== 'admin') {
         toast({
           variant: 'destructive',
           title: 'Access Denied',
@@ -44,7 +43,7 @@ export default function AdminPage() {
         router.push('/');
       }
     }
-  }, [loading, user, isAuthorized, router, toast]);
+  }, [loading, user, userProfile, router, toast]);
 
   if (loading) {
     return (
@@ -68,6 +67,11 @@ export default function AdminPage() {
     );
   }
 
-  // This will show briefly while redirecting
-  return null;
+  // This will show briefly while redirecting or if unauthorized
+  return (
+      <div className="flex min-h-screen w-full flex-col items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying access...</p>
+      </div>
+    );
 }
