@@ -1,3 +1,118 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-banner-1",
+      "description": "Promotional banner for a fashion sale",
+      "imageUrl": "https://images.unsplash.com/photo-1685883785843-049df7767ce1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmFzaGlvbiUyMHNhbGV8ZW58MHx8fHwxNzY0MzQ0NDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion sale"
+    },
+    {
+      "id": "hero-banner-2",
+      "description": "Promotional banner for electronics",
+      "imageUrl": "https://images.unsplash.com/photo-1606741965326-cb990ae01bb2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZWxlY3Ryb25pY3MlMjBnYWRnZXR8ZW58MHx8fHwxNzY0MzQ0NDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "electronics gadget"
+    },
+    {
+      "id": "hero-banner-3",
+      "description": "Promotional banner for home decor",
+      "imageUrl": "https://images.unsplash.com/photo-1564078516393-cf04bd966897?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsaXZpbmclMjByb29tfGVufDB8fHx8MTc2NDMxNzY4MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "living room"
+    },
+    {
+      "id": "product-1",
+      "description": "A stylish blue t-shirt",
+      "imageUrl": "https://images.unsplash.com/photo-1554838687-235089c27977?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxibHVlJTIwdC1zaGlydHxlbnwwfHx8fDE3NjQyOTE2NzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "blue t-shirt"
+    },
+    {
+      "id": "product-2",
+      "description": "Elegant wrist watch",
+      "imageUrl": "https://images.unsplash.com/photo-1623998021661-dc7555b2213d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3cmlzdCUyMHdhdGNofGVufDB8fHx8MTc2NDMyMTM1Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wrist watch"
+    },
+    {
+      "id": "product-3",
+      "description": "Modern smartphone",
+      "imageUrl": "https://images.unsplash.com/photo-1662468353955-d7adce63c1be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbWFydHBob25lJTIwc2NyZWVufGVufDB8fHx8MTc2NDI5OTk5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smartphone screen"
+    },
+    {
+      "id": "product-4",
+      "description": "Comfortable grey sofa",
+      "imageUrl": "https://images.unsplash.com/photo-1615049758015-25ce6b4e1562?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxncmV5JTIwc29mYXxlbnwwfHx8fDE3NjQzNDQ0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grey sofa"
+    },
+    {
+      "id": "product-5",
+      "description": "Kids building blocks",
+      "imageUrl": "https://images.unsplash.com/photo-1560961911-ba7ef651a56c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxidWlsZGluZyUyMGJsb2Nrc3xlbnwwfHx8fDE3NjQzNDA0ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "building blocks"
+    },
+    {
+      "id": "product-6",
+      "description": "White ceramic vase",
+      "imageUrl": "https://images.unsplash.com/photo-1643569556871-91ec60671ed7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjZXJhbWljJTIwdmFzZXxlbnwwfHx8fDE3NjQzMzczNzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ceramic vase"
+    },
+    {
+      "id": "product-7",
+      "description": "Black formal shirt",
+      "imageUrl": "https://images.unsplash.com/photo-1561053720-76cd73ff22c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb3JtYWwlMjBzaGlydHxlbnwwfHx8fDE3NjQzNDQ0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "formal shirt"
+    },
+    {
+      "id": "product-8",
+      "description": "Classic leather watch",
+      "imageUrl": "https://images.unsplash.com/photo-1667854785342-1cfc64f20404?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxsZWF0aGVyJTIwd2F0Y2h8ZW58MHx8fHwxNzY0MjM4OTI5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leather watch"
+    },
+    {
+      "id": "product-9",
+      "description": "A stylish red dress",
+      "imageUrl": "https://images.unsplash.com/photo-1622460432096-f6b772409e1f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxyZWQlMjBkcmVzc3xlbnwwfHx8fDE3NjQyNjk4NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "red dress"
+    },
+    {
+      "id": "product-10",
+      "description": "Digital smart watch",
+      "imageUrl": "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzbWFydCUyMHdhdGNofGVufDB8fHx8MTc2NDIyMzYxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart watch"
+    },
+    {
+      "id": "product-11",
+      "description": "Latest generation smartphone",
+      "imageUrl": "https://images.unsplash.com/photo-1589492477829-5e65395b66cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb2JpbGUlMjBwaG9uZXxlbnwwfHx8fDE3NjQzNDQ0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mobile phone"
+    },
+    {
+      "id": "product-12",
+      "description": "Plush velvet sofa",
+      "imageUrl": "https://images.unsplash.com/photo-1615049758015-25ce6b4e1562?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2ZWx2ZXQlMjBzb2ZhfGVufDB8fHx8MTc2NDMxNTM1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "velvet sofa"
+    },
+    {
+      "id": "product-13",
+      "description": "Colorful toy train",
+      "imageUrl": "https://images.unsplash.com/photo-1696995913751-d1d1c2922f05?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx0b3klMjB0cmFpbnxlbnwwfHx8fDE3NjQzNDQ0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "toy train"
+    },
+    {
+      "id": "product-14",
+      "description": "Minimalist flower pot",
+      "imageUrl": "https://images.unsplash.com/photo-1552248524-10d9a7e4841c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmbG93ZXIlMjBwb3R8ZW58MHx8fHwxNzY0MzQ0NDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flower pot"
+    },
+    {
+      "id": "product-15",
+      "description": "Casual linen shirt",
+      "imageUrl": "https://images.unsplash.com/photo-1665201462900-809f7773ff5f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxsaW5lbiUyMHNoaXJ0fGVufDB8fHx8MTc2NDM0NDQ0M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "linen shirt"
+    },
+    {
+      "id": "product-16",
+      "description": "Sporty chronograph watch",
+      "imageUrl": "https://images.unsplash.com/photo-1725016853106-929456e96cbf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjaHJvbm9ncmFwaCUyMHdhdGNofGVufDB8fHx8MTc2NDMwMjgwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chronograph watch"
+    }
+  ]
 }
