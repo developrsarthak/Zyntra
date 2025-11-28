@@ -15,6 +15,7 @@ import {
   Users,
   LineChart,
   ShoppingBag,
+  ArrowLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,6 +40,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useMemo, useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { Badge } from '../ui/badge';
+import { useRouter } from 'next/navigation';
 
 type UserProfile = {
   id: string;
@@ -51,6 +53,7 @@ export default function Header() {
   const { user, loading } = useUser();
   const { cart } = useCart();
   const [isClient, setIsClient] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
@@ -79,8 +82,17 @@ export default function Header() {
     return (
        <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
         <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+           <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => router.push('/')}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="sr-only">Back to Storefront</span>
+            </Button>
           <Link
-            href="/"
+            href="/admin"
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Sparkles className="h-6 w-6 text-primary" />
@@ -91,18 +103,6 @@ export default function Header() {
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Dashboard
-          </Link>
-           <Link
-            href="/admin/orders"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Orders
-          </Link>
-          <Link
-            href="/admin/products"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Products
           </Link>
         </nav>
         <Sheet>
@@ -336,3 +336,5 @@ export default function Header() {
     </header>
   );
 }
+
+    
