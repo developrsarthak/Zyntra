@@ -15,8 +15,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { Loader2, ArrowLeft, Upload } from 'lucide-react';
+import { ChangeEvent, useRef, useState } from 'react';
 import { useFirestore } from '@/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -39,7 +39,7 @@ const productSchema = z.object({
   category: z.string().min(1, 'Category is required'),
   seller: z.string().min(1, 'Seller is required'),
   stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
-  imageUrl: z.string().url('Must be a valid URL'),
+  imageUrl: z.string().min(1, 'Image is required'),
   imageHint: z.string().optional(),
 });
 
@@ -50,6 +50,7 @@ export default function ProductForm() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -67,6 +68,18 @@ export default function ProductForm() {
 
   const imageUrl = form.watch('imageUrl');
 
+  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        form.setValue('imageUrl', dataUrl, { shouldValidate: true });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const onSubmit = async (values: ProductFormValues) => {
     setIsSubmitting(true);
     try {
@@ -77,7 +90,9 @@ export default function ProductForm() {
         reviews: Math.floor(Math.random() * 200), // Random reviews
         sizes: ['S', 'M', 'L', 'XL'], // Default sizes
         colors: ['Black', 'White', 'Blue'], // Default colors
-        images: [{ id: '1', url: values.imageUrl, hint: values.imageHint || '' }],
+        images: [
+          { id: '1', url: values.imageUrl, hint: values.imageHint || '' },
+        ],
         createdAt: serverTimestamp(),
       };
 
@@ -268,40 +283,50 @@ export default function ProductForm() {
             <Card>
               <CardHeader>
                 <CardTitle>Product Image</CardTitle>
+                <CardDescription>
+                  Upload an image for your product.
+                </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-6">
                 <FormField
                   control={form.control}
                   name="imageUrl"
-                  render={({ field }) => (
+                  render={() => (
                     <FormItem>
-                      <FormLabel>Image URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://picsum.photos/seed/p1/600/800"
-                          {...field}
-                        />
-                      </FormControl>
+                      <div
+                        className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed cursor-pointer"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {imageUrl ? (
+                          <Image
+                            alt="Product image"
+                            className="aspect-square w-full rounded-md object-cover"
+                            height="300"
+                            src={imageUrl}
+                            width="300"
+                          />
+                        ) : (
+                          <div className="text-center">
+                            <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              Click to upload
+                            </p>
+                          </div>
+                        )}
+                        <FormControl>
+                          <Input
+                            type="file"
+                            className="hidden"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <div className="aspect-square w-full">
-                  {imageUrl ? (
-                    <Image
-                      alt="Product image"
-                      className="aspect-square w-full rounded-md object-cover"
-                      height="300"
-                      src={imageUrl}
-                      width="300"
-                    />
-                  ) : (
-                    <div className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed">
-                      <p className="text-sm text-muted-foreground">No image</p>
-                    </div>
-                  )}
-                </div>
-
                 <FormField
                   control={form.control}
                   name="imageHint"
@@ -323,25 +348,25 @@ export default function ProductForm() {
           </div>
         </div>
         <div className="mt-4 flex items-center justify-center gap-2 md:hidden">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => router.push('/admin/products')}
-            >
-              Discard
-            </Button>
-            <Button type="submit" size="sm" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                'Save Product'
-              )}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => router.push('/admin/products')}
+          >
+            Discard
+          </Button>
+          <Button type="submit" size="sm" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              'Save Product'
+            )}
+          </Button>
+        </div>
       </form>
     </Form>
   );
