@@ -4,11 +4,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     
     match /users/{userId} {
-      // Allow public read access only to the displayName field for username checks.
-      allow get: if true;
-      
-      // Allow querying users by displayName for username uniqueness check.
-      allow list: if request.query.keys().hasOnly(['displayName']);
+      // Allow read access for a user to their own document
+      allow get: if request.auth != null && request.auth.uid == userId;
+
+      // Allow anyone to query for users by displayName, but not to list all users.
+      // This is necessary for the sign-up username check.
+      allow list: if request.query.get('where')[0][0] == 'displayName';
         
       // Users can update their own profile, but cannot change their role from 'user' to 'admin'.
       allow update: if request.auth != null && request.auth.uid == userId 
