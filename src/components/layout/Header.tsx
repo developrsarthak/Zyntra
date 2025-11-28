@@ -9,6 +9,7 @@ import {
   Sparkles,
   Shield,
   LogOut,
+  LogIn,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -131,14 +132,6 @@ export default function Header() {
                         <ShoppingCart className="h-5 w-5" />
                         <span className="sr-only">Cart</span>
                     </Button>
-                    {user && (
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href="/admin">
-                          <Shield className="h-5 w-5" />
-                          <span className="sr-only">Admin</span>
-                        </Link>
-                      </Button>
-                    )}
                     {loading ? null : user ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -158,6 +151,19 @@ export default function Header() {
                               </p>
                             </div>
                           </DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                           <DropdownMenuItem asChild>
+                             <Link href="/admin">
+                              <Shield className="mr-2 h-4 w-4" />
+                              <span>Admin Panel</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                             <Link href="/admin/login">
+                              <LogIn className="mr-2 h-4 w-4" />
+                              <span>Admin Login</span>
+                            </Link>
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem asChild>
                              <Link href="/signout">

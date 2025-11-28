@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { setDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { setDoc, doc, serverTimestamp, collection, getDocs, query, where } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import Header from '@/components/layout/Header';
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,21 @@ export default function SignUpPage() {
     }
 
     try {
+      // Check for duplicate username
+      const usersRef = collection(firestore, 'users');
+      const q = query(usersRef, where('displayName', '==', displayName));
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        toast({
+          variant: 'destructive',
+          title: 'Username taken',
+          description: 'This username is already in use. Please choose another one.',
+        });
+        setLoading(false);
+        return;
+      }
+
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
@@ -57,9 +72,8 @@ export default function SignUpPage() {
 
       // Update user profile in Firebase Auth
       await updateProfile(user, { displayName });
-
-      // Check if the display name is the special admin name
-      const role = displayName === 'Admin24112009' ? 'admin' : 'user';
+      
+      const role = displayName === 'sarthak24112009' ? 'admin' : 'user';
 
       // Create user document in Firestore
       const userDocRef = doc(firestore, 'users', user.uid);
@@ -113,11 +127,11 @@ export default function SignUpPage() {
           <CardContent>
             <form onSubmit={handleSignUp} className="grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="displayName">Display Name</Label>
+                <Label htmlFor="displayName">Username</Label>
                 <Input
                   id="displayName"
                   type="text"
-                  placeholder="Sarthak"
+                  placeholder="sarthak"
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
