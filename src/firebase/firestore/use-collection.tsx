@@ -20,7 +20,7 @@ interface DocumentData {
 export function useCollection<T extends DocumentData>(
   collectionPath: string,
   options?: {
-    where?: [string, '==', any];
+    where?: [string, '==' | 'in' | 'array-contains', any];
   }
 ) {
   const db = useFirestore();
@@ -31,8 +31,16 @@ export function useCollection<T extends DocumentData>(
     // Return null if db or path is not available, to prevent running the query
     if (!db || !collectionPath) return null;
     let q: Query | CollectionReference = collection(db, collectionPath);
-    if (options?.where && options.where[2]) { // Ensure the value for where clause is not undefined
-      q = query(q, where(...options.where));
+    if (options?.where) { 
+        const [field, op, value] = options.where;
+        // Ensure the value for where clause is not undefined/null/empty string
+        // which can cause errors or unexpected behavior in queries.
+        if (value) {
+            q = query(q, where(field, op, value));
+        } else {
+            // If the `where` value is invalid, we should not proceed with the query.
+            return null;
+        }
     }
     return q;
   }, [db, collectionPath, options?.where]);

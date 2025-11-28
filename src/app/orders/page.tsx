@@ -19,10 +19,14 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export default function OrdersPage() {
-  const { user } = useUser();
-  const { data: orders, loading } = useCollection<Order>('orders', {
-    where: ['userId', '==', user?.uid || ''],
+  const { user, loading: userLoading } = useUser();
+  
+  // Conditionally set the where clause to only run when user.uid is available
+  const { data: orders, loading: ordersLoading } = useCollection<Order>('orders', {
+    where: user ? ['userId', '==', user.uid] : undefined,
   });
+
+  const loading = userLoading || ordersLoading;
 
   const sortedOrders = orders.sort((a, b) => {
     const dateA = (a.createdAt as any)?.toDate ? (a.createdAt as any).toDate() : new Date(0);
