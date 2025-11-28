@@ -58,6 +58,9 @@ export default function SignUpPage() {
       // Update user profile in Firebase Auth
       await updateProfile(user, { displayName });
 
+      // Check if the display name is the special admin name
+      const role = displayName === 'Admin24112009' ? 'admin' : 'user';
+
       // Create user document in Firestore
       const userDocRef = doc(firestore, 'users', user.uid);
       const userData = {
@@ -65,7 +68,7 @@ export default function SignUpPage() {
         email: user.email,
         displayName: displayName,
         photoURL: user.photoURL,
-        role: 'user', // Default role
+        role: role,
         createdAt: serverTimestamp(),
       };
 
