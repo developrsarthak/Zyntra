@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { CartProvider } from '@/context/CartContext';
 
 export const metadata: Metadata = {
   title: 'Resellify',
@@ -35,7 +36,7 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          {children}
+          <CartProvider>{children}</CartProvider>
         </FirebaseClientProvider>
         <Toaster />
       </body>

@@ -37,6 +37,8 @@ import { useUser } from '@/firebase';
 import { categories } from '@/lib/data';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useMemo } from 'react';
+import { useCart } from '@/context/CartContext';
+import { Badge } from '../ui/badge';
 
 type UserProfile = {
   id: string;
@@ -47,6 +49,8 @@ type UserProfile = {
 export default function Header() {
   const isMobile = useIsMobile();
   const { user, loading } = useUser();
+  const { cart } = useCart();
+  const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const userDocRefPath = useMemo(() => {
     if (!user?.uid) return '';
@@ -83,13 +87,13 @@ export default function Header() {
             Dashboard
           </Link>
            <Link
-            href="#"
+            href="/admin/orders"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Orders
           </Link>
           <Link
-            href="/admin"
+            href="/admin/products"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Products
@@ -119,13 +123,13 @@ export default function Header() {
                 Dashboard
               </Link>
               <Link
-                href="#"
+                href="/admin/orders"
                 className="text-muted-foreground hover:text-foreground"
               >
                 Orders
               </Link>
               <Link
-                href="/admin"
+                href="/admin/products"
                 className="text-muted-foreground hover:text-foreground"
               >
                 Products
@@ -258,9 +262,16 @@ export default function Header() {
                   </Sheet>
              ): (
                 <>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href="/cart" className="relative">
                         <ShoppingCart className="h-5 w-5" />
+                        {cartItemCount > 0 && (
+                           <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center rounded-full p-0 text-xs">
+                            {cartItemCount}
+                          </Badge>
+                        )}
                         <span className="sr-only">Cart</span>
+                      </Link>
                     </Button>
                     {loading ? null : user ? (
                       <DropdownMenu>
@@ -282,16 +293,16 @@ export default function Header() {
                             </div>
                           </DropdownMenuLabel>
                           <DropdownMenuSeparator />
+                          <DropdownMenuItem asChild>
+                             <Link href="/orders">
+                              <ShoppingBag className="mr-2 h-4 w-4" />
+                              <span>My Orders</span>
+                            </Link>
+                          </DropdownMenuItem>
                            <DropdownMenuItem asChild>
                              <Link href="/admin">
                               <Shield className="mr-2 h-4 w-4" />
                               <span>Admin Panel</span>
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem asChild>
-                             <Link href="/admin/login">
-                              <LogIn className="mr-2 h-4 w-4" />
-                              <span>Admin Login</span>
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />

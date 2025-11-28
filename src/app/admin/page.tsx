@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import ProductsPage from './products/page';
+import OrdersPage from './orders/page';
 
 type UserProfile = {
   id: string;

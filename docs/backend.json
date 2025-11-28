@@ -64,6 +64,47 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the product was created." }
       },
       "required": ["name", "description", "price", "category", "imageUrl", "seller", "stock", "createdAt"]
+    },
+    "cartItem": {
+      "title": "Cart Item",
+      "description": "Represents a product added to a user's shopping cart.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "quantity": { "type": "number" },
+        "size": { "type": "string" },
+        "color": { "type": "string" }
+      },
+      "required": ["productId", "name", "price", "imageUrl", "quantity", "size", "color"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Represents a customer's order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "items": { "type": "array", "items": { "$ref": "#/entities/cartItem" } },
+        "total": { "type": "number" },
+        "shippingAddress": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "address": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "zip": { "type": "string" },
+            "phone": { "type": "string" }
+          },
+          "required": ["name", "address", "city", "state", "zip", "phone"]
+        },
+        "paymentMethod": { "type": "string", "enum": ["Cash on Delivery"] },
+        "status": { "type": "string", "enum": ["Pending", "Shipped", "Delivered", "Cancelled"], "default": "Pending" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "total", "shippingAddress", "paymentMethod", "status", "createdAt"]
     }
   },
   "auth": {
@@ -81,6 +122,18 @@
         "$ref": "#/entities/product"
       },
       "description": "Stores all product information for the marketplace."
+    },
+    "/users/{userId}/cart/{cartItemId}": {
+      "schema": {
+        "$ref": "#/entities/cartItem"
+      },
+      "description": "A user's shopping cart items."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/order"
+      },
+      "description": "Stores all customer orders."
     }
   }
 }

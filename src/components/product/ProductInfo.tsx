@@ -13,6 +13,7 @@ import { getShareableProductCaption } from '@/app/actions';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '../ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { useCart } from '@/context/CartContext';
 
 type ProductInfoProps = {
   product: Product;
@@ -24,6 +25,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   const [margin, setMargin] = useState(0);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
+  const { addToCart } = useCart();
 
   const finalPrice = product.price + margin;
 
@@ -60,6 +62,22 @@ export default function ProductInfo({ product }: ProductInfoProps) {
                 variant: "destructive"
             });
         }
+    });
+  };
+
+  const handleAddToCart = () => {
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      imageUrl: product.imageUrl,
+      quantity: 1,
+      size: selectedSize,
+      color: selectedColor,
+    });
+    toast({
+      title: "Added to Cart",
+      description: `${product.name} has been added to your cart.`,
     });
   };
 
@@ -159,7 +177,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </Alert>
 
       <div className="flex gap-4">
-        <Button size="lg" className="flex-1">
+        <Button size="lg" className="flex-1" onClick={handleAddToCart}>
           <ShoppingCart />
           <span>Add to Cart</span>
         </Button>

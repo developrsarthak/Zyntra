@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { FieldValue } from 'firebase/firestore';
 
 export type ProductImage = {
   id: string;
@@ -36,4 +37,35 @@ export type Banner = {
   imageUrl: string;
   imageHint: string;
   link: string;
+};
+
+export type CartItem = {
+  productId: string;
+  name: string;
+  price: number;
+  imageUrl: string;
+  quantity: number;
+  size: string;
+  color: string;
+};
+
+export type ShippingAddress = {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  phone: string;
+};
+
+export type Order = {
+  id?: string;
+  userId: string;
+  items: CartItem[];
+  total: number;
+  shippingAddress: ShippingAddress;
+  paymentMethod: 'Cash on Delivery';
+  status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
+  createdAt: FieldValue;
+  orderNumber: string;
 };
