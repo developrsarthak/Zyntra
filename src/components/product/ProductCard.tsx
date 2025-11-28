@@ -38,7 +38,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <p className="text-sm text-muted-foreground mt-1">{product.seller}</p>
         </CardContent>
         <CardFooter className="flex justify-between items-center p-4 pt-0">
-          <p className="font-bold text-lg">${product.price.toFixed(2)}</p>
+          <p className="font-bold text-lg">₹{product.price.toFixed(2)}</p>
           <div className="flex items-center gap-1">
             <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
             <span className="text-sm font-medium text-muted-foreground">

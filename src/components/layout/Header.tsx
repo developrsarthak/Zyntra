@@ -7,6 +7,7 @@ import {
   User,
   Menu,
   Sparkles,
+  Shield,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,18 +85,34 @@ export default function Header() {
                                 </Link>
                             ))}
                         </nav>
+                         <div className="mt-4 flex flex-col gap-2">
+                            <Link href="/signin">
+                                <Button variant="outline" className="w-full">Sign In</Button>
+                            </Link>
+                             <Link href="/signup">
+                                <Button className="w-full">Sign Up</Button>
+                            </Link>
+                        </div>
                       </div>
                     </SheetContent>
                   </Sheet>
              ): (
                 <>
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href="/admin">
+                        <Shield className="h-5 w-5" />
+                        <span className="sr-only">Admin</span>
+                      </Link>
+                    </Button>
                     <Button variant="ghost" size="icon">
                         <ShoppingCart className="h-5 w-5" />
                         <span className="sr-only">Cart</span>
                     </Button>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" asChild>
+                       <Link href="/signin">
                         <User className="h-5 w-5" />
                         <span className="sr-only">Profile</span>
+                      </Link>
                     </Button>
                 </>
              )}

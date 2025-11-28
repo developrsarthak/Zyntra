@@ -14,6 +14,15 @@ type ProductCarouselProps = {
 };
 
 export default function ProductCarousel({ title, products }: ProductCarouselProps) {
+  if (!products || products.length === 0) {
+    return (
+      <section className="mb-8 md:mb-12">
+        <h2 className="text-2xl font-bold font-headline mb-4">{title}</h2>
+        <p>No products to display.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="mb-8 md:mb-12">
       <Carousel
